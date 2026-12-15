@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState } from 'react';
 import { en } from '../translations/en';
 import { ru } from '../translations/ru';
 import { am } from '../translations/am';
+import { portfolioTranslations } from '../translations/portfolio';
 import { useTranslationService } from '../lib/services/useTranslationService';
 
 export type Language = 'en' | 'ru' | 'am';
@@ -35,6 +36,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const staticTranslations: Record<Language, Record<string, string>> = { en, ru, am };
 
   const t = (key: string): string => {
+    const verifiedPortfolioValue = portfolioTranslations[language][key];
+    if (verifiedPortfolioValue) return verifiedPortfolioValue;
     const supabaseTranslations = translationService.translations[language];
     const value = supabaseTranslations ? supabaseTranslations[key] : undefined;
     if (value && value.length > 0) return value;

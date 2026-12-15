@@ -2,6 +2,23 @@
 
 A modern, responsive portfolio website built with React, TypeScript, and Vite. Features comprehensive localization support with a Supabase-backed translation management system.
 
+## Featured case study: Quality Engineering Lab
+
+The public v0.2.1 showcase is available under `/my-portfolio/showcase/` in the built site. It uses local HTML, CSS and version-pinned assets, so it can be opened without an authenticated session, database, translation fetch, or AI credentials. The existing React homepage and Work page link to it; the translation-error screen also offers a direct link. English, Russian and Armenian entry-point copy is bundled in the existing fallback dictionaries. The technical walkthrough itself is in English.
+
+The diagrams are copied from the lab's [v0.2.1 tag](https://github.com/gorpapyan/quality-engineering-lab/tree/v0.2.1/docs/archify); evidence links distinguish core, compatibility and offline runs. Replace the release card and diagram assets only with version-matched public evidence. The showcase does not claim production metrics, native mobile execution, live-model performance or completed human calibration.
+
+For a credential-free preview, use fixture configuration (the browser tests intercept test-service calls):
+
+```sh
+VITE_SUPABASE_URL=https://portfolio-fixture.example VITE_SUPABASE_ANON_KEY=synthetic-fixture-key npm run build
+npm run preview -- --host 127.0.0.1 --port 5173
+# In another terminal:
+npx playwright test tests/portfolio-showcase.spec.ts
+```
+
+Do not deploy a fixture-configured build or run content seeding against the production database. The `Portfolio showcase` pull-request workflow builds with fixtures and never deploys.
+
 ## 🌟 Features
 
 - **Multi-language Support**: English, Russian, and Armenian translations
@@ -132,7 +149,7 @@ You can also add new keys ad-hoc via the Settings page.
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/gorpapyan2/my-portfolio.git
+git clone https://github.com/gorpapyan/my-portfolio.git
 cd my-portfolio
 ```
 
@@ -228,7 +245,7 @@ This portfolio is designed to represent a **QA Automation Specialist** with a fo
 
 #### Messaging Strategy
 - **Outcome-focused**: "I help teams ship faster with fewer bugs" (not tool-centric)
-- **Credible metrics**: Flaky rate ↓ ~70%, regression time ↓ ~40%, CI time improvements
+- **Credible metrics**: Link measured results to reproducible evidence; avoid unsourced impact percentages.
 - **Philosophy-driven**: Emphasis on deterministic testing, data isolation, and reliability
 - **Business impact**: Results tied to real team needs (release confidence, developer trust)
 
@@ -985,4 +1002,4 @@ This project is licensed under the MIT License.
 
 - Email: gorpapyan2@gmail.com
 - LinkedIn: [Your LinkedIn Profile]
-- GitHub: [@gorpapyan2](https://github.com/gorpapyan2)
+- GitHub: [@gorpapyan](https://github.com/gorpapyan)

@@ -1,0 +1,33 @@
+name: Portfolio showcase
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build against disposable fixture configuration
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://portfolio-fixture.example
+          VITE_SUPABASE_ANON_KEY: synthetic-fixture-key
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the actual built site
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 5173 --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:5173/my-portfolio/showcase/ >/dev/null && break
+            sleep 1
+          done
+          npx playwright test tests/portfolio-showcase.spec.ts

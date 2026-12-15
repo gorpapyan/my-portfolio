@@ -8,6 +8,7 @@ import { useProjectService } from '../../lib/services/useProjectService';
 import { usePublicFeatureFlags } from '../../lib/services/usePublicFeatureFlags';
 import { TranslationText } from '../../components/shared/TranslationText';
 import { PageState } from '../../components/shared/PageState';
+import { FlagshipProject } from '../../components/home/FlagshipProject';
 
 export function WorkPage() {
   const { t } = useLanguage();
@@ -25,10 +26,6 @@ export function WorkPage() {
     );
   }
 
-  if (error) {
-    return <PageState title={t('error')} message={error} />;
-  }
-
   return (
     <PageLayout>
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-400/5 to-transparent" />
@@ -38,7 +35,10 @@ export function WorkPage() {
         subtitle={<TranslationText translationKey="pages.work.subtitle" as="span" shimmerWidth="400px" />}
       />
 
-      {isLoading ? <ProjectSkeleton /> : <ProjectGrid projects={projects} />}
+      <FlagshipProject />
+      {isLoading ? <ProjectSkeleton /> : error ? (
+        <p role="status" className="text-center text-[var(--text-muted)] py-[var(--space-24)]">{t('flagship.additionalUnavailable')}</p>
+      ) : <ProjectGrid projects={projects} />}
     </PageLayout>
   );
 }

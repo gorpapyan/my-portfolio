@@ -53,6 +53,10 @@ export function TranslationGate({ children }: TranslationGateProps) {
         message={fallbackMessage}
         onRetry={() => window.location.reload()}
         retryText={fallbackRetry}
+        fallbackLink={{
+          href: `${import.meta.env.BASE_URL}showcase/`,
+          label: language === 'ru' ? 'Посмотреть Quality Engineering Lab' : language === 'am' ? 'Դիտել Quality Engineering Lab նախագիծը' : 'Explore Quality Engineering Lab',
+        }}
       />
     );
   }
