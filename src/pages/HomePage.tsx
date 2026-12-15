@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { Hero } from '../components/home/Hero';
+import { FlagshipProject } from '../components/home/FlagshipProject';
 import { ProjectCard } from './WorkPage/ProjectCard';
 import { BlogCard } from './BlogPage/BlogCard';
 import { useLanguage } from '../context/LanguageContext';
@@ -11,7 +12,6 @@ import { AsyncContent } from '../components/shared/AsyncContent';
 import { TranslationText } from '../components/shared/TranslationText';
 
 // Lazy load below-the-fold sections to reduce initial bundle
-const Statistics = lazy(() => import('../components/home/Statistics').then(m => ({ default: m.Statistics })));
 const Technologies = lazy(() => import('../components/home/Technologies').then(m => ({ default: m.Technologies })));
 const PortfolioNav = lazy(() => import('../components/home/PortfolioNav').then(m => ({ default: m.PortfolioNav })));
 const CaseStudies = lazy(() => import('../components/home/CaseStudies').then(m => ({ default: m.CaseStudies })));
@@ -32,9 +32,7 @@ export function HomePage() {
   return (
     <>
       <Hero />
-      <Suspense fallback={null}>
-        <Statistics />
-      </Suspense>
+      <FlagshipProject />
       <Suspense fallback={null}>
         <Technologies />
       </Suspense>

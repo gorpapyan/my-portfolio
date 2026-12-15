@@ -6,13 +6,15 @@ interface ErrorScreenProps {
   message: string;
   onRetry?: () => void;
   retryText?: string;
+  fallbackLink?: { href: string; label: string };
 }
 
 export function ErrorScreen({ 
   title = "Oops! Something unexpected happened",
   message, 
   onRetry,
-  retryText = "Try Again"
+  retryText = "Try Again",
+  fallbackLink
 }: ErrorScreenProps) {
   // Use provided props - no translations to avoid circular dependency
   // when ErrorScreen is used in LanguageContext
@@ -112,12 +114,18 @@ export function ErrorScreen({
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => window.location.href = '/'}
+              onClick={() => window.location.href = import.meta.env.BASE_URL}
               className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-medium rounded-lg backdrop-blur-sm transition-all duration-200"
             >
               Go Home
             </motion.button>
           </motion.div>
+        )}
+
+        {fallbackLink && (
+          <a className="text-white underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" href={fallbackLink.href}>
+            {fallbackLink.label}
+          </a>
         )}
 
         {/* Technical Details (for debugging) */}

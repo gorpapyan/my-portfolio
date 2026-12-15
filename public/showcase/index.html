@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gor Papyan’s Quality Engineering Lab: reproducible Playwright UI/API automation, independent PostgreSQL checks, CI governance, and offline agent evaluation.">
+  <title>Quality Engineering Lab | Gor Papyan</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="../"><span class="mark" aria-hidden="true">GP</span><span>Gor Papyan<small>QUALITY ENGINEERING</small></span></a>
+    <nav aria-label="Case study navigation">
+      <a href="#evidence">Evidence</a><a href="#architecture">Architecture</a><a href="https://github.com/gorpapyan/quality-engineering-lab">GitHub ↗</a>
+    </nav>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow"><span class="status-dot"></span> SELECTED WORK / OPEN SOURCE / MIT</div>
+        <h1 id="hero-title">Quality<br>Engineering<br><em>Lab.</em></h1>
+        <p class="lead">A production-style, independently runnable testing framework built to verify business outcomes, not just green test reports.</p>
+        <p class="sub">Gor Papyan · QA Automation Engineer<br>Playwright / TypeScript / Zod / Fastify / PostgreSQL</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/gorpapyan/quality-engineering-lab/releases/tag/v0.2.1">Explore release v0.2.1 <span aria-hidden="true">↗</span></a>
+          <a class="btn secondary" href="#case">Read the case study <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="hero-proof" aria-label="Verified release evidence">
+        <img src="assets/release-cover.png" width="1200" height="627" alt="Quality Engineering Lab release card showing 228 core checks, 20 of 20 risks and eight of eight defects detected.">
+        <p class="panel-note"><span>RELEASE 0.2.1</span><span>14 DEC 2026</span></p>
+        <p class="small">Synthetic system, disposable database and scripted offline evaluation. This is a reference project, not a production deployment.</p>
+      </div>
+    </section>
+    <section id="evidence" class="section" aria-labelledby="evidence-title">
+      <div class="section-top"><span class="eyebrow">01 / VERIFIED RESULTS</span><h2 id="evidence-title">Evidence you can inspect.</h2><p>Each number links to its validation run or tagged documentation. Results are scoped to this release.</p></div>
+      <div class="metrics">
+        <a class="metric" href="https://github.com/gorpapyan/quality-engineering-lab/actions/runs/49351200523"><strong>228</strong><span>Core checks passed</span><small>134 framework · 52 agent · 42 integration</small></a>
+        <a class="metric" href="https://github.com/gorpapyan/quality-engineering-lab/actions/runs/49351200523"><strong>20/20</strong><span>Registered risks</span><small>Exact inventory and observed execution</small></a>
+        <a class="metric" href="https://github.com/gorpapyan/quality-engineering-lab/actions/runs/49351200523"><strong>8/8</strong><span>Controlled defects detected</span><small>Failed for the expected assertion</small></a>
+        <a class="metric" href="https://github.com/gorpapyan/quality-engineering-lab/actions/runs/49339890987"><strong>39</strong><span>Compatibility checks</span><small>Official browser matrix, including mobile-browser emulation</small></a>
+        <a class="metric" href="https://github.com/gorpapyan/quality-engineering-lab/actions/runs/49339674636"><strong>48</strong><span>Offline scripted runs</span><small>36 known-good passes · 12 precise faults</small></a>
+        <a class="metric" href="https://github.com/gorpapyan/quality-engineering-lab/blob/v0.2.1/docs/archify/README.md"><strong>7</strong><span>Architecture diagrams</span><small>Implementation, runtime and evaluation</small></a>
+      </div>
+    </section>
+    <section id="case" class="section case" aria-labelledby="case-title">
+      <div class="section-top"><span class="eyebrow">02 / ENGINEERING DECISION</span><h2 id="case-title">Same order ID. Two rows.</h2><p>A checkout retry can return the original order identifier and still persist an unwanted duplicate. The correct response alone is insufficient evidence.</p></div>
+      <div class="decision-grid">
+        <article class="decision"><span class="index">01</span><h3>Act</h3><p>Replay checkout using the same idempotency key.</p></article>
+        <article class="decision"><span class="index">02</span><h3>Observe independently</h3><p>Check both the API identity and the number of stored orders through PostgreSQL.</p></article>
+        <article class="decision"><span class="index">03</span><h3>Validate the test</h3><p>Require the known-good implementation to pass and the controlled defect to fail at the intended assertion.</p></article>
+      </div>
+      <div class="case-proof"><div><p class="eyebrow">BUSINESS INVARIANT</p><p class="invariant">One logical checkout → exactly one persisted order.</p></div><a class="btn secondary" href="https://github.com/gorpapyan/quality-engineering-lab/blob/v0.2.1/docs/interview-walkthrough.md">Five-minute technical walkthrough ↗</a></div>
+    </section>
+    <section id="architecture" class="section" aria-labelledby="architecture-title">
+      <div class="section-top"><span class="eyebrow">03 / FRAMEWORK DESIGN</span><h2 id="architecture-title">Designed to be maintained.</h2><p>Clear dependency boundaries, typed interfaces, test-owned fixtures and independent business assertions.</p></div>
+      <div class="diagram-grid">
+        <figure><img loading="lazy" src="assets/framework-layers.svg" width="1290" height="1068" alt="Framework layer diagram showing specs, workflow composition, domain objects, shared infrastructure and disposable system under test."><figcaption>Implementation layers · <a href="https://github.com/gorpapyan/quality-engineering-lab/blob/v0.2.1/docs/archify/framework-layers.svg">View full diagram ↗</a></figcaption></figure>
+        <div class="detail-list">
+          <article><h3>Domain-owned boundaries</h3><p>Page and component objects, typed API clients and selector contracts separate test intent from implementation details.</p></article>
+          <article><h3>Parallel-safe lifecycle</h3><p>Scoped data factories, browser contexts, API sessions and independent cleanup audits prevent shared-state interference.</p></article>
+          <article><h3>Reproducible CI</h3><p>Sharded tests reconcile exact expected identities; lint, type and architecture gates reject common regressions.</p></article>
+          <a class="inline" href="https://github.com/gorpapyan/quality-engineering-lab/blob/v0.2.1/docs/archify/README.md">Explore all seven diagrams ↗</a>
+        </div>
+      </div>
+    </section>
+    <section id="evaluation" class="section" aria-labelledby="evaluation-title">
+      <div class="section-top"><span class="eyebrow">04 / AI EVALUATION</span><h2 id="evaluation-title">Agent proposals. Deterministic verification.</h2><p>Structured proposals are evaluated by a trusted runner against known-good and deliberately defective lab versions.</p></div>
+      <div class="diagram-grid">
+        <figure><img loading="lazy" src="assets/evaluation-evidence.svg" width="1290" height="788" alt="Evaluation evidence diagram distinguishing protocol, grounded proposals, static review, and executed tests."><figcaption>Evaluation evidence map · <a href="https://github.com/gorpapyan/quality-engineering-lab/blob/v0.2.1/docs/archify/evaluation-evidence.svg">View full diagram ↗</a></figcaption></figure>
+        <div class="detail-list">
+          <article><h3>Bounded and reviewable</h3><p>Typed plans, path restrictions, independent evaluation criteria and evidence-preserving scoring.</p></article>
+          <article><h3>Known limits</h3><p>The 48 runs use scripted proposals to validate the harness. They do not measure a live model's effectiveness; independent human calibration is pending.</p></article>
+          <article><h3>Next research step</h3><p>Compare shared-context and independent requirement-only test generation with an evaluator-owned set of defects.</p></article>
+          <a class="inline" href="https://github.com/gorpapyan/quality-engineering-lab/blob/v0.2.1/docs/calibration.md">Human review protocol ↗</a>
+        </div>
+      </div>
+    </section>
+    <section class="section closing" aria-labelledby="more-title">
+      <div><span class="eyebrow">05 / MORE SELECTED WORK</span><h2 id="more-title">Test reliability in practice.</h2><p>My smaller, standalone CI isolation demo reproduces a reservation collision across two Playwright workers and compares it with isolated test data.</p><a class="inline" href="https://github.com/gorpapyan/playwright-ci-isolation-demo">View the reproducible CI isolation demo ↗</a></div>
+      <div class="contact"><p class="eyebrow">LET'S CONNECT</p><h3>Gor Papyan</h3><p>4+ years commercial QA, including 3+ years focused on automation. Based in Armenia. Open to QA Automation, SDET and Quality Engineering opportunities.</p><div class="actions"><a class="btn primary" href="https://www.linkedin.com/in/gorpapyan/">Connect on LinkedIn ↗</a><a class="btn secondary" href="https://github.com/gorpapyan">GitHub ↗</a></div></div>
+    </section>
+  </main>
+  <footer class="wrap site-footer"><span>GOR PAPYAN / PRECISION EDITORIAL</span><a href="../">Back to portfolio ↑</a></footer>
+</body>
+</html>
