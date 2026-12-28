@@ -1,41 +1,22 @@
 import { assetUrls } from '../config';
 
-/**
- * Downloads the CV file from Supabase storage
- * Handles blob conversion for proper file downloading
- * Falls back to opening in new tab if download fails
- * 
- * @throws Error if both download and fallback fail
- */
 export async function downloadCV(): Promise<void> {
+  let blob: Blob;
   try {
-    // Fetch the file as a blob to enable proper downloading
-    const response = await fetch(assetUrls.cv);
-    
-    if (!response.ok) {
-      throw new Error(`Failed to fetch CV: ${response.statusText}`);
-    }
-    
-    const blob = await response.blob();
-    
-    // Create a temporary object URL
-    const blobUrl = URL.createObjectURL(blob);
-    
-    // Create and trigger download
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = 'Gor_Papyan_CV.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    
-    // Clean up the object URL
-    URL.revokeObjectURL(blobUrl);
-  } catch (error) {
-    console.error('Failed to download CV:', error);
-    
-    // Fallback: open in new tab if download fails
-    window.open(assetUrls.cv, '_blank');
+    const response = await fetch(assetUrls.cv, { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('CV unavailable');
+    blob = await response.blob();
+    if (await blob.slice(0, 5).text() !== '%PDF-') throw new Error('Invalid PDF');
+  } catch {
+    // Supabase remains authoritative. Do not serve the empty PDF in the repo root.
+    const { portfolioCV } = await import('./portfolioCV');
+    blob = portfolioCV();
   }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'Gor_Papyan_CV.pdf';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
-

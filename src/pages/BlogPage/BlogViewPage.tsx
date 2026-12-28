@@ -1,10 +1,5 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
-import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
-import Calendar from 'lucide-react/dist/esm/icons/calendar';
-import Clock from 'lucide-react/dist/esm/icons/clock';
-import User from 'lucide-react/dist/esm/icons/user';
-import BookOpen from 'lucide-react/dist/esm/icons/book-open';
-import RotateCw from 'lucide-react/dist/esm/icons/rotate-cw';
+import { ArrowLeft, Calendar, Clock, User, BookOpen, RotateCw } from 'lucide-react';
 import { PageLayout } from '../../components/shared/PageLayout';
 import { MarkdownRenderer } from '../../components/markdown/MarkdownRenderer';
 import { Toc } from '../../components/markdown/Toc';
@@ -13,7 +8,7 @@ import { ShareButton } from '../../components/ShareButton';
 import { useBlogService, type LocalizedBlogPost } from '../../lib/services/useBlogService';
 import { useToc } from '../../hooks/useToc';
 import { LoadingSpinner } from '../../components/loading/LoadingSpinner';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { TranslationText } from '../../components/shared/TranslationText';
 
@@ -55,6 +50,10 @@ export function BlogViewPage() {
 
   // Find the blog post by slug
   const blogPost = blogPosts.find(post => post.slug === slug);
+  const author = t('author.name');
+  useEffect(() => {
+    if (blogPost) document.title = [blogPost.title, author].join(' | ');
+  }, [blogPost, author]);
 
   // Extract TOC from post content
   const { headings } = useToc(blogPost?.content || '');
@@ -168,7 +167,6 @@ export function BlogViewPage() {
 
   return (
     <PageLayout className="!overflow-visible">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-400/5 to-transparent" />
 
       {/* Navigation */}
       <div className="mb-[var(--space-32)]">
@@ -266,7 +264,7 @@ export function BlogViewPage() {
         </div>
 
         {/* Sidebar */}
-        <aside className="lg:col-span-1" aria-label="Table of contents sidebar">
+        <aside className="lg:col-span-1" aria-label={t('aria.tableOfContents')}>
           <div className="sticky top-24 self-start stack [--stack-space:var(--space-24)]">
             {/* Table of Contents */}
             {headings.length > 0 && (

@@ -1,6 +1,4 @@
-import Mail from 'lucide-react/dist/esm/icons/mail';
-import Phone from 'lucide-react/dist/esm/icons/phone';
-import MapPin from 'lucide-react/dist/esm/icons/map-pin';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import { Card } from '../../components/shared/Card';
 import { useLanguage } from '../../context/LanguageContext';
 import { TranslationText } from '../../components/shared/TranslationText';
@@ -31,14 +29,14 @@ export function ContactInfo() {
     {
       icon: MapPin,
       label: t('contact.location'),
-      value: t('contact.locationValue')
+      value: t('portfolio.place')
     }
   ];
 
   return (
     <Card className="stack [--stack-space:var(--space-24)]">
       <h2 className="text-[length:var(--font-500)] font-semibold text-[var(--text)]">
-        <TranslationText translationKey="contact.getInTouch" as="span" shimmerWidth="150px" />
+        <TranslationText translationKey="portfolio.details" as="span" shimmerWidth="150px" />
       </h2>
       <div className="stack [--stack-space:var(--space-24)]">
         {contactDetails.map(({ icon: Icon, label, value, href }) => (

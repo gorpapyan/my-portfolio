@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { markdownToHtml } from '../../lib/markdown/processor';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { CopyButton } from './CopyButton';
 
 interface MarkdownRendererProps {
@@ -22,6 +23,9 @@ interface MarkdownRendererProps {
  * - Copy-to-clipboard buttons on code blocks
  */
 export function MarkdownRenderer({ content, className = '' }: MarkdownRendererProps) {
+  const { t } = useLanguage();
+  const copyLabel = t('markdown.copyCode');
+  const copiedLabel = t('markdown.copied');
   const { theme } = useTheme();
   const [html, setHtml] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -85,7 +89,7 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
 
       // Render the CopyButton React component
       const root = createRoot(buttonContainer);
-      root.render(<CopyButton code={codeContent} />);
+      root.render(<CopyButton code={codeContent} copyLabel={copyLabel} copiedLabel={copiedLabel} />);
       copyButtonRootsRef.current.push(root);
     });
 
@@ -100,7 +104,7 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
       });
       copyButtonRootsRef.current = [];
     };
-  }, [html]);
+  }, [html, copyLabel, copiedLabel]);
 
   if (isLoading) {
     return (

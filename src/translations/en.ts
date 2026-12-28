@@ -1,5 +1,27 @@
 export const en = {
   // Navigation
+  'author.name': 'Gor Papyan',
+  'share.share': 'Share',
+  'share.title': 'Share this article',
+  'share.checkOutArticle': 'Read “{title}”',
+  'share.twitter': 'X',
+  'share.linkedin': 'LinkedIn',
+  'share.copyLink': 'Copy link',
+  'share.copied': 'Copied',
+  'blog.toc.title': 'On this page',
+  'aria.tableOfContents': 'Table of contents',
+  'markdown.copied': 'Copied',
+  'markdown.copyCode': 'Copy code',
+  'blog.dateUnavailable': 'Date unavailable',
+  'blog.unknownDate': 'Date unavailable',
+  'pages.notFound.title': 'Page not found',
+  'pages.notFound.goHome': 'Back home',
+  'portfolio.details': 'Contact details',
+  'portfolio.note.checkout': 'What does a successful retry actually prove?',
+  'portfolio.note.isolation': 'Why can isolated workers still collide?',
+  'portfolio.note.events': 'How do you test concurrent payment events?',
+  'portfolio.note.ai': 'When should a failing AI test count as a detection?',
+  'pages.home': 'Home',
   'nav.about': 'About',
   'nav.work': 'Work',
   'nav.experience': 'Experience',
@@ -9,14 +31,17 @@ export const en = {
   'nav.admin': 'Admin',
 
   // Hero
+  'khustup.name': 'Mount Khustup',
+  'khustup.description': 'A stylized model of Mount Khustup near Kapan, with the Armenian flag at its summit.',
+  'khustup.left': 'Rotate mountain left',
+  'khustup.reset': 'Reset mountain view',
+  'khustup.right': 'Rotate mountain right',
+  'hero.ctaWork': 'See My Work',
+  'hero.ctaContact': 'Contact Me',
+  'hero.scrollDown': 'Scroll down',
   'hero.title': 'QA Automation Specialist',
   'hero.subtitle': 'I help teams ship faster with fewer bugs. Deterministic test suites, CI/CD integration, and strategic quality automation.',
   'hero.downloadCV': 'Download CV',
-
-  // Hero Proof Points
-  'hero.proof1': 'Flaky rate ↓ ~70% via data isolation & timeout tuning',
-  'hero.proof2': 'Regression time ↓ ~40% through robust Playwright suites',
-  'hero.proof3': 'CI time ↓ with parallel workers, sharding & storageState',
 
   // Common
   'language': 'Language',

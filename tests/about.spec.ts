@@ -11,13 +11,13 @@ test('About page renders DB-driven content', async ({ page }) => {
       });
     };
 
-    if (url.includes('/about_professional_journey')) {
+    if (new URL(url).pathname.endsWith('/about_professional_journey')) {
       return respond([{ id: 'j1', order_index: 1 }]);
     }
     if (url.includes('/about_professional_journey_translations')) {
       return respond([{ journey_id: 'j1', language: 'en', text: 'Shipped platforms' }]);
     }
-    if (url.includes('/about_philosophy')) {
+    if (new URL(url).pathname.endsWith('/about_philosophy')) {
       return respond([{ id: 'p1', order_index: 1 }]);
     }
     if (url.includes('/about_philosophy_translations')) {
@@ -45,7 +45,7 @@ test('About page renders DB-driven content', async ({ page }) => {
     return respond([]);
   });
 
-  await page.goto('/about');
+  await page.goto('/my-portfolio/about');
 
   const keyResultsSection = page.locator('#key-results');
   await keyResultsSection.scrollIntoViewIfNeeded();

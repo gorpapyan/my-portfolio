@@ -1,5 +1,27 @@
 export const am = {
   // Navigation
+  'author.name': 'Գոռ Պապյան',
+  'share.share': 'Կիսվել',
+  'share.title': 'Կիսվել հոդվածով',
+  'share.checkOutArticle': 'Կարդացեք «{title}» հոդվածը',
+  'share.twitter': 'X',
+  'share.linkedin': 'LinkedIn',
+  'share.copyLink': 'Պատճենել հղումը',
+  'share.copied': 'Պատճենված է',
+  'blog.toc.title': 'Այս էջում',
+  'aria.tableOfContents': 'Բովանդակություն',
+  'markdown.copied': 'Պատճենված է',
+  'markdown.copyCode': 'Պատճենել կոդը',
+  'blog.dateUnavailable': 'Ամսաթիվը հասանելի չէ',
+  'blog.unknownDate': 'Ամսաթիվը հասանելի չէ',
+  'pages.notFound.title': 'Էջը չի գտնվել',
+  'pages.notFound.goHome': 'Գլխավոր էջ',
+  'portfolio.details': 'Կոնտակտային տվյալներ',
+  'portfolio.note.checkout': 'Ի՞նչ է ապացուցում հաջողված կրկնափորձը։',
+  'portfolio.note.isolation': 'Ինչո՞ւ առանձին գործարկվող թեստերը կարող են իրար խանգարել։',
+  'portfolio.note.events': 'Ինչպե՞ս ստուգել միաժամանակ ստացված վճարային իրադարձությունները։',
+  'portfolio.note.ai': 'Ե՞րբ է ԱԲ թեստի ձախողումը վկայում սխալի հայտնաբերման մասին։',
+  'pages.home': 'Գլխավոր',
   'nav.about': 'Իմ մասին',
   'nav.work': 'Աշխատանքներ',
   'nav.experience': 'Փորձ',
@@ -9,14 +31,17 @@ export const am = {
   'nav.admin': 'Ադմին',
 
   // Hero
+  'khustup.name': 'Խուստուփ',
+  'khustup.description': 'Կապանի մոտ գտնվող Խուստուփ լեռան ոճավորված մոդելը՝ Հայաստանի դրոշը գագաթին։',
+  'khustup.left': 'Պտտել լեռը ձախ',
+  'khustup.reset': 'Վերականգնել սկզբնական տեսքը',
+  'khustup.right': 'Պտտել լեռը աջ',
+  'hero.ctaWork': 'Իմ նախագծերը',
+  'hero.ctaContact': 'Կապվել ինձ հետ',
+  'hero.scrollDown': 'Ոլորել ներքև',
   'hero.title': 'QA Ավտոմատացման Մասնագետ',
   'hero.subtitle': 'Ես օգնում եմ թիմերին ավելի արագ թողարկել ավելի քիչ սխալներով: Որոշ թեստային հավաքածուներ, CI/CD ինտեգրացիա և ռազմավարական որակի ավտոմատացում:',
   'hero.downloadCV': 'Ներբեռնել CV',
-
-  // Hero Proof Points
-  'hero.proof1': 'Անկայուն մակարդակ ↓ ~70% տվյալների մեկուսացման և timeout կարգավորման միջոցով',
-  'hero.proof2': 'Ռեգրեսիայի ժամանակ ↓ ~40% Playwright հուսալի հավաքածուների միջոցով',
-  'hero.proof3': 'CI ժամանակ ↓ զուգահեռ աշխատողների, sharding-ի և storageState-ի միջոցով',
 
   // Common
   'language': 'Լեզու',

@@ -1,113 +1,73 @@
-import { lazy, Suspense } from 'react';
-import User from 'lucide-react/dist/esm/icons/user';
-import { PageLayout } from "@/components/shared/PageLayout";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { Card } from "@/components/shared/Card";
-import AboutMe from "@/components/AboutMe";
-import { KeyResults } from "@/components/about/KeyResults";
-import { SectionNavigation } from "@/components/SectionNavigation";
-import { Skills } from "@/components/about/Skills";
-import { TranslationText } from "@/components/shared/TranslationText";
-import { useAboutPageData } from "@/hooks/useAboutPageData";
-
-// Lazy load heavy/utility components to reduce initial bundle
-const CVDownload = lazy(() => import("@/components/about/CVDownload").then(m => ({ default: m.CVDownload })));
-const ParticleBackground = lazy(() => import("@/components/ParticleBackground"));
-const Experience = lazy(() => import("@/components/about/Experience").then(m => ({ default: m.Experience })));
-const Education = lazy(() => import("@/components/about/Education").then(m => ({ default: m.Education })));
-const FloatingActions = lazy(() => import("@/components/FloatingActions"));
-const SoundEffects = lazy(() => import("@/components/SoundEffects"));
-const PerformanceMonitor = lazy(() => import("@/components/PerformanceMonitor"));
+import { useAboutPageData } from '../hooks/useAboutPageData';
+import { useExperienceService } from '../lib/services/useExperienceService';
+import { useEducationService } from '../lib/services/useEducationService';
+import { useSkillService } from '../lib/services/useSkillService';
+import { ResumeButton } from '../components/ResumeButton';
+import { MarkdownRenderer } from '../components/markdown/MarkdownRenderer';
 
 export function AboutPage() {
-  const {
-    aboutContent,
-    portraitUrl,
-    isLoading: aboutLoading,
-    errorKey: aboutErrorKey,
-    soundEnabled,
-    performanceMonitoring,
-    t,
-  } = useAboutPageData();
+  const { aboutContent: info, portraitUrl, t, errorKey } = useAboutPageData();
+  const { experiences, isLoading } = useExperienceService();
+  const { education } = useEducationService();
+  const { skills } = useSkillService();
+  const portrait = import.meta.env.BASE_URL + 'portrait.jpg';
 
   return (
-    <>
-      <Suspense fallback={null}>
-        <SoundEffects enabled={soundEnabled} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <ParticleBackground />
-      </Suspense>
-      <SectionNavigation />
-
-      <PageLayout ariaLabel={t('pages.about.ariaLabel')}>
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-transparent via-accent/5 to-transparent pointer-events-none"
-          aria-hidden="true"
-        />
-
-        <PageHeader
-          icon={User}
-          title={
-            <TranslationText
-              translationKey="pages.about.title"
-              shimmerWidth="150px"
-            />
-          }
-          subtitle={
-            <TranslationText
-              translationKey="pages.about.subtitle"
-              as="span"
-              shimmerWidth="400px"
-            />
-          }
-        />
-
-        <div className="space-y-[var(--space-64)]">
-          <AboutMe
-            professionalJourney={aboutContent.professionalJourney}
-            philosophy={aboutContent.philosophy}
-            toolbox={aboutContent.toolbox}
-            languages={aboutContent.languages}
-            portraitUrl={portraitUrl ?? undefined}
-            isLoading={aboutLoading}
-          />
-          <KeyResults items={aboutContent.keyResults} isLoading={aboutLoading} />
-          <div className="h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
-
-          <Suspense fallback={null}>
-            <Experience />
-          </Suspense>
-          <Suspense fallback={null}>
-            <Education />
-          </Suspense>
-          <Skills />
-          <Card className="flex flex-col items-center gap-[var(--space-16)] text-center">
-            <h2 className="text-[length:var(--font-600)] font-semibold text-[var(--text)] font-display text-balance">
-              <TranslationText translationKey="hero.downloadCV" shimmerWidth="140px" />
-            </h2>
-            <Suspense fallback={null}>
-              <CVDownload />
-            </Suspense>
-          </Card>
+    <div className="wrap page profile">
+      <section id="about" className="bio">
+        <img src={portraitUrl || portrait} alt={t('portfolio.name')} width={240} height={272}
+          onError={e => { if (!e.currentTarget.src.endsWith(portrait)) e.currentTarget.src = portrait; }} />
+        <div>
+          <div className="kicker">{t('nav.about')}</div>
+          <h1>{t('portfolio.name')}</h1>
+          <p className="lede">{t('portfolio.bio')}</p>
+          <ResumeButton />
         </div>
-      </PageLayout>
-
-      <Suspense fallback={null}>
-        <FloatingActions />
-      </Suspense>
-      <Suspense fallback={null}>
-        <PerformanceMonitor enabled={performanceMonitoring} />
-      </Suspense>
-      {aboutErrorKey ? (
-        <div
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-[var(--surface-strong)] border border-[var(--border)] text-[var(--text-muted)] px-4 py-2 rounded-full text-[length:var(--font-100)] shadow-[0_12px_30px_rgba(0,0,0,0.35)]"
-          role="status"
-          aria-live="polite"
-        >
-          {t(aboutErrorKey)}
+      </section>
+      {errorKey && <p role="status">{t('portfolio.loadError')}</p>}
+      <section id="experience">
+        <h2>{t('about.experience.title')}</h2>
+        <div>
+          {info.professionalJourney.map(text => <MarkdownRenderer key={text} content={text} />)}
+          {experiences.map(job => (
+            <article key={job.id}>
+              <div className="stack-label">{job.period}</div>
+              <h3>{job.role} · {job.company}</h3>
+              <p>{job.description}</p>
+              <ul>{job.achievements?.map(item => <li key={item}>{item}</li>)}</ul>
+            </article>
+          ))}
+          {!experiences.length && !isLoading && <p>{t('portfolio.job')}</p>}
         </div>
-      ) : null}
-    </>
+      </section>
+      {!!info.keyResults.length && <section id="key-results">
+        <h2>{t('about.keyResults.title')}</h2>
+        <div>{info.keyResults.map(item => <MarkdownRenderer key={item.summary} content={item.summary} />)}</div>
+      </section>}
+      <section id="skills">
+        <h2>{t('about.skills.title')}</h2>
+        <div>
+          <p>{t('portfolio.method')}</p>
+          {info.philosophy.map(text => <MarkdownRenderer key={text} content={text} />)}
+          {info.toolbox.map(text => <MarkdownRenderer key={text} content={text} />)}
+          <p>{skills.map(skill => skill.title).join(' · ')}</p>
+        </div>
+      </section>
+      <section id="education">
+        <h2>{t('about.education.title')}</h2>
+        <div>
+          {education.length ? education.map(item => (
+            <article key={item.id}>
+              <h3>{item.degree} · {item.school}</h3>
+              <p>{item.year} {item.description}</p>
+            </article>
+          )) : <p>{t('portfolio.school')}</p>}
+        </div>
+      </section>
+      {!!info.languages.length && <section>
+        <h2>{t('about.languages.title')}</h2>
+        <p>{info.languages.map(item => [item.name, item.level].filter(Boolean).join(' · ')).join(' / ')}</p>
+      </section>}
+    </div>
   );
 }

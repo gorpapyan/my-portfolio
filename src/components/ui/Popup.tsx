@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import X from 'lucide-react/dist/esm/icons/x';
-import CheckCircle from 'lucide-react/dist/esm/icons/check-circle';
+import { X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface PopupProps {
   isOpen: boolean;
@@ -9,6 +9,7 @@ interface PopupProps {
 }
 
 export function Popup({ isOpen, onClose, message }: PopupProps) {
+  const { t } = useLanguage();
   return (
     <AnimatePresence>
       {isOpen && (
@@ -19,14 +20,13 @@ export function Popup({ isOpen, onClose, message }: PopupProps) {
           className="fixed top-[var(--space-64)] right-[var(--space-16)] z-50"
         >
           <div className="bg-[var(--bg-elevated)] border border-accent/20 rounded-[var(--radius-md)] shadow-[var(--shadow-sm)] p-[var(--space-16)] flex items-start gap-[var(--space-12)] max-w-md">
-            <CheckCircle className="h-[var(--space-20)] w-[var(--space-20)] text-accent flex-shrink-0 mt-[var(--space-4)]" />
-            <div className="flex-1">
+            <div className="flex-1" role="status">
               <p className="text-[var(--text)] text-[length:var(--font-100)]">{message}</p>
             </div>
             <button
               onClick={onClose}
               className="text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-              aria-label="Close notification"
+              aria-label={t('close')}
             >
               <X className="h-[var(--space-20)] w-[var(--space-20)]" />
             </button>

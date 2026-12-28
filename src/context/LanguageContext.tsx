@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState } from 'react';
 import { en } from '../translations/en';
 import { ru } from '../translations/ru';
 import { am } from '../translations/am';
+import { portfolioCopy } from '../translations/portfolio';
 import { useTranslationService } from '../lib/services/useTranslationService';
 
 export type Language = 'en' | 'ru' | 'am';
@@ -38,7 +39,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const supabaseTranslations = translationService.translations[language];
     const value = supabaseTranslations ? supabaseTranslations[key] : undefined;
     if (value && value.length > 0) return value;
-    const staticValue = staticTranslations[language]?.[key] ?? staticTranslations.en?.[key];
+    const staticValue = portfolioCopy(key, language) ?? staticTranslations[language]?.[key] ?? staticTranslations.en?.[key];
     if (staticValue && staticValue.length > 0) return staticValue;
     if (import.meta && (import.meta as unknown as { env?: Record<string, unknown> }).env) {
       if ((import.meta as unknown as { env: Record<string, unknown> }).env.DEV) console.warn(`[i18n] Missing: ${key} (${language})`);

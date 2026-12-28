@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react';
 import { Layout } from '../components/Layout';
 import { RootLayout } from '../components/RootLayout';
 import { HomePage } from '../pages/HomePage';
-import { AboutPage } from '../pages/AboutPage';
+import { StudyPage } from '../pages/StudyPage';
 import { WorkPage } from '../pages/WorkPage/index';
 import { BlogPage } from '../pages/BlogPage/index';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -13,6 +13,8 @@ import { LoadingFallback } from '../components/LoadingFallback';
 // Lazy load heavy/infrequent routes to reduce initial bundle size
 // These routes contain large dependencies (Markdown/Shiki, Three.js, admin logic)
 const BlogViewPage = lazy(() => import('../pages/BlogPage/BlogViewPage').then(m => ({ default: m.BlogViewPage })));
+const AboutPage = lazy(() => import('../pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const LabPage = lazy(() => import('../pages/LabPage').then(m => ({ default: m.LabPage })));
 const ContactPage = lazy(() => import('../pages/ContactPage/index').then(m => ({ default: m.ContactPage })));
 const AdminLoginPage = lazy(() => import('../pages/AdminLoginPage').then(m => ({ default: m.AdminLoginPage })));
 const AdminPage = lazy(() => import('../pages/AdminPage').then(m => ({ default: m.AdminPage })));
@@ -36,6 +38,14 @@ export const router = createBrowserRouter([
             element: <AboutPage />,
           },
           {
+            path: 'lab',
+            element: <LabPage />,
+          },
+          {
+            path: 'work/:id',
+            element: <StudyPage />,
+          },
+          {
             path: 'work',
             element: <WorkPage />,
           },
@@ -45,19 +55,11 @@ export const router = createBrowserRouter([
           },
           {
             path: 'blog/:slug',
-            element: (
-              <Suspense fallback={<LoadingFallback />}>
-                <BlogViewPage />
-              </Suspense>
-            ),
+            element: <BlogViewPage />,
           },
           {
             path: 'contact',
-            element: (
-              <Suspense fallback={<LoadingFallback />}>
-                <ContactPage />
-              </Suspense>
-            ),
+            element: <ContactPage />,
           },
           {
             path: '*',

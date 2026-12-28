@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import Send from 'lucide-react/dist/esm/icons/send';
+import { Send } from 'lucide-react';
 import { Card } from '../../components/shared/Card';
 import emailjs from '@emailjs/browser';
 import { Popup } from '../../components/ui/Popup';

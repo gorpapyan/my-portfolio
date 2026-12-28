@@ -1,24 +1,17 @@
-import Mail from 'lucide-react/dist/esm/icons/mail';
-import { PageLayout } from '../../components/shared/PageLayout';
-import { PageHeader } from '../../components/shared/PageHeader';
 import { ContactForm } from './ContactForm';
 import { ContactInfo } from './ContactInfo';
-import { TranslationText } from '../../components/shared/TranslationText';
+import { useLanguage } from '../../context/LanguageContext';
 
 export function ContactPage() {
+  const { t } = useLanguage();
   return (
-    <PageLayout>
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-400/5 to-transparent" />
-      <PageHeader
-        icon={Mail}
-        title={<TranslationText translationKey="pages.contact.title" shimmerWidth="150px" />}
-        subtitle={<TranslationText translationKey="pages.contact.subtitle" as="span" shimmerWidth="300px" />}
-      />
-
-      <div className="grid md:grid-cols-2 gap-[var(--space-32)]">
+    <div className="wrap page">
+      <h1>{t('portfolio.getInTouch')}</h1>
+      <p className="lede">{t('portfolio.contactIntro')}</p>
+      <div className="grid items-start gap-[var(--space-32)] md:grid-cols-2">
         <ContactInfo />
         <ContactForm />
       </div>
-    </PageLayout>
+    </div>
   );
 }

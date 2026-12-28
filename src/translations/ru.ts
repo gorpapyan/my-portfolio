@@ -1,5 +1,27 @@
 export const ru = {
   // Navigation
+  'author.name': 'Гор Папян',
+  'share.share': 'Поделиться',
+  'share.title': 'Поделиться статьёй',
+  'share.checkOutArticle': 'Читайте «{title}»',
+  'share.twitter': 'X',
+  'share.linkedin': 'LinkedIn',
+  'share.copyLink': 'Скопировать ссылку',
+  'share.copied': 'Скопировано',
+  'blog.toc.title': 'На этой странице',
+  'aria.tableOfContents': 'Содержание',
+  'markdown.copied': 'Скопировано',
+  'markdown.copyCode': 'Скопировать код',
+  'blog.dateUnavailable': 'Нет даты',
+  'blog.unknownDate': 'Нет даты',
+  'pages.notFound.title': 'Страница не найдена',
+  'pages.notFound.goHome': 'На главную',
+  'portfolio.details': 'Контакты',
+  'portfolio.note.checkout': 'Что доказывает успешный повтор запроса?',
+  'portfolio.note.isolation': 'Почему изолированные воркеры конфликтуют?',
+  'portfolio.note.events': 'Как проверить одновременную доставку событий оплаты?',
+  'portfolio.note.ai': 'Когда падение теста ИИ считать обнаружением ошибки?',
+  'pages.home': 'Главная',
   'nav.about': 'О себе',
   'nav.work': 'Работы',
   'nav.experience': 'Опыт',
@@ -9,14 +31,17 @@ export const ru = {
   'nav.admin': 'Админ',
 
   // Hero
+  'khustup.name': 'Гора Хуступ',
+  'khustup.description': 'Стилизованная модель горы Хуступ близ Капана с флагом Армении на вершине.',
+  'khustup.left': 'Повернуть гору влево',
+  'khustup.reset': 'Вернуть исходный вид',
+  'khustup.right': 'Повернуть гору вправо',
+  'hero.ctaWork': 'Мои проекты',
+  'hero.ctaContact': 'Связаться со мной',
+  'hero.scrollDown': 'Листайте вниз',
   'hero.title': 'Специалист по автоматизации QA',
   'hero.subtitle': 'Я помогаю командам быстрее выпускать продукт с меньшим количеством ошибок. Детерминированные тестовые наборы, интеграция CI/CD и стратегическая автоматизация качества.',
   'hero.downloadCV': 'Скачать резюме',
-
-  // Hero Proof Points
-  'hero.proof1': 'Уровень нестабильности ↓ ~70% благодаря изоляции данных и настройке таймаутов',
-  'hero.proof2': 'Время регрессии ↓ ~40% благодаря надежным наборам Playwright',
-  'hero.proof3': 'Время CI ↓ с помощью параллельных работников, шардирования и storageState',
 
   // Common
   language: 'Язык',

@@ -1,44 +1,30 @@
-import Briefcase from 'lucide-react/dist/esm/icons/briefcase';
-import { PageLayout } from '../../components/shared/PageLayout';
-import { PageHeader } from '../../components/shared/PageHeader';
-import { ProjectGrid } from './ProjectGrid';
-import { ProjectSkeleton } from '../../components/skeletons/ProjectSkeleton';
+import { Studies } from '../../components/Studies';
 import { useLanguage } from '../../context/LanguageContext';
 import { useProjectService } from '../../lib/services/useProjectService';
-import { usePublicFeatureFlags } from '../../lib/services/usePublicFeatureFlags';
-import { TranslationText } from '../../components/shared/TranslationText';
-import { PageState } from '../../components/shared/PageState';
+import { ProjectGrid } from './ProjectGrid';
+
+export function Projects({ featured = false }: { featured?: boolean }) {
+  const { projects, isLoading, error } = useProjectService();
+  const { t } = useLanguage();
+  const items = featured ? projects.filter(project => project.featured).slice(0, 2) : projects;
+  if (error) return <p role="status">{t('portfolio.loadError')}</p>;
+  if (isLoading || !items.length) return null;
+  return (
+    <section className="band">
+      <h2>{t('portfolio.more')}</h2>
+      <ProjectGrid projects={items} />
+    </section>
+  );
+}
 
 export function WorkPage() {
   const { t } = useLanguage();
-  const { projects, isLoading, error } = useProjectService();
-  const { isFeatureEnabled } = usePublicFeatureFlags();
-
-  // Check if work section is enabled
-  if (!isFeatureEnabled('work_section')) {
-    return (
-      <PageState
-        icon={Briefcase}
-        title={<TranslationText translationKey="pages.sectionUnavailable.title" as="span" shimmerWidth="200px" />}
-        message={<TranslationText translationKey="pages.sectionUnavailable.message" as="span" shimmerWidth="350px" />}
-      />
-    );
-  }
-
-  if (error) {
-    return <PageState title={t('error')} message={error} />;
-  }
-
   return (
-    <PageLayout>
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-400/5 to-transparent" />
-      <PageHeader
-        icon={Briefcase}
-        title={<TranslationText translationKey="pages.work.title" shimmerWidth="150px" />}
-        subtitle={<TranslationText translationKey="pages.work.subtitle" as="span" shimmerWidth="400px" />}
-      />
-
-      {isLoading ? <ProjectSkeleton /> : <ProjectGrid projects={projects} />}
-    </PageLayout>
+    <div className="wrap page">
+      <div className="kicker">{t('portfolio.demo')}</div>
+      <h1>{t('portfolio.cases')}</h1>
+      <Studies />
+      <Projects />
+    </div>
   );
 }

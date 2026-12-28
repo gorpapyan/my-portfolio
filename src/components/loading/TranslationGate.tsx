@@ -24,6 +24,10 @@ interface TranslationGateProps {
  */
 export function TranslationGate({ children }: TranslationGateProps) {
   const { isLoading, error, language } = useLanguage();
+  // The public site has bundled translations and can render during the fetch.
+  if (!window.location.pathname.startsWith(import.meta.env.BASE_URL + 'admin')) {
+    return <>{children}</>;
+  }
 
   // Show loading screen while translations are being fetched
   if (isLoading) {
