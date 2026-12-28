@@ -1,5 +1,4 @@
-import Edit from 'lucide-react/dist/esm/icons/edit';
-import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import { Edit, Trash2 } from 'lucide-react';
 import { TranslationText } from '../../components/shared/TranslationText';
 import { useLanguage } from '../../context/LanguageContext';
 import { getIcon } from '../../utils/iconMap';

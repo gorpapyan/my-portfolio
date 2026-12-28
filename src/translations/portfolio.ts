@@ -1,6 +1,40 @@
 import type { Language } from '../context/LanguageContext';
 
 const copy: Record<string, [string, string, string]> = {
+  'sample': ['Recorded test results', 'Результаты тестов', 'Թեստերի գրանցված արդյունքներ'],
+  'integrationTests': ['Integration tests', 'Интеграционные тесты', 'Ինտեգրացիոն թեստեր'],
+  'contracts': ['Contracts', 'Контракты', 'Պայմանագրեր'],
+  'journeys': ['User journeys', 'Сценарии пользователей', 'Օգտատիրոջ սցենարներ'],
+  'reliability': ['First-attempt results across five recorded runs', 'Результаты первых попыток в пяти запусках', 'Առաջին փորձի արդյունքները հինգ գործարկումներում'],
+  'firstPass': ['Passed first try', 'С первой попытки', 'Առաջին փորձից'],
+  'retries': ['Retries', 'Повторы', 'Կրկնափորձեր'],
+  'flaky': ['Flaky tests', 'Нестабильные тесты', 'Անկայուն թեստեր'],
+  'run': ['Run', 'Запуск', 'Գործարկում'],
+  'flakyInfo': [
+    'A flaky test fails initially and passes on retry. These counts come from the linked Playwright reports and cover only the runs shown.',
+    'Нестабильный тест падает с первой попытки и проходит при повторе. Данные из отчётов Playwright относятся только к указанным запускам.',
+    'Անկայուն թեստը ձախողվում է առաջին փորձից և հաջողվում է կրկնափորձից։ Playwright-ի տվյալները վերաբերում են միայն նշված գործարկումներին։',
+  ],
+  'loadTime': ['Initial document load in this browser', 'Загрузка исходного документа в этом браузере', 'Սկզբնական փաստաթղթի բեռնումն այս դիտարկիչում'],
+  'history': ['Workflow history', 'История запусков', 'Գործարկումների պատմություն'],
+  'historyInfo': [
+    'The last 10 runs of each workflow, newest on the right. Rates count successful and failed runs only. Open a mark for the GitHub log.',
+    'Последние 10 запусков каждого процесса, новые справа. В расчёт входят только успешные и неудачные запуски. Значки ведут к отчётам GitHub.',
+    'Յուրաքանչյուր գործընթացի վերջին 10 գործարկումները։ Նորերը աջ կողմում են։ Հաշվարկում ներառված են միայն հաջող և ձախողված գործարկումները։ Նշանները բացում են GitHub-ի հաշվետվությունները։',
+  ],
+  'quality': ['Quality engineering', 'Проверки качества', 'Որակի ստուգումներ'],
+  'agent-evals': ['Offline AI evaluations', 'Офлайн-оценка ИИ', 'ԱԲ-ի անցանց գնահատում'],
+  'refresh': ['Refresh', 'Обновить', 'Թարմացնել'],
+  'checked': ['Checked', 'Проверено', 'Ստուգվել է'],
+  'passed': ['Passed', 'Успешно', 'Հաջող'],
+  'failed': ['Failed', 'Ошибка', 'Ձախողում'],
+  'pending': ['In progress', 'В процессе', 'Ընթացքում է'],
+  'excluded': ['Excluded', 'Вне расчёта', 'Հաշվարկից դուրս'],
+  'attempt': ['Attempt', 'Попытка', 'Փորձ'],
+  'runsPassed': ['runs passed', 'успешных запусков', 'հաջող գործարկում'],
+  'noRuns': ['No scored runs yet', 'Пока нет результатов', 'Արդյունքներ դեռ չկան'],
+  'stale': ['Refresh failed. Showing the previous results.', 'Не удалось обновить. Показаны предыдущие результаты.', 'Թարմացումը ձախողվեց։ Ցուցադրված են նախորդ արդյունքները։'],
+  'noHistory': ['History unavailable. Open GitHub or retry.', 'История недоступна. Откройте GitHub или повторите попытку.', 'Պատմությունը հասանելի չէ։ Բացեք GitHub-ը կամ կրկին փորձեք։'],
   'role': [
     "QA Automation Engineer",
     "Инженер по автоматизации тестирования",
@@ -85,6 +119,11 @@ const copy: Record<string, [string, string, string]> = {
     "Explore the lab",
     "В лабораторию",
     "Բացել լաբորատորիան",
+  ],
+  'labOverview': [
+    'Inspect recent automation runs, reproduce a checkout bug and run checks on this page.',
+    'Изучите последние запуски, воспроизведите ошибку заказа и проверьте эту страницу.',
+    'Ուսումնասիրեք վերջին գործարկումները, վերարտադրեք պատվերի սխալը և ստուգեք այս էջը։',
   ],
   'labIntro': [
     "See what a checkout retry can hide, then inspect the Playwright tests behind this site.",

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { useBlogService } from '../../../lib/services/useBlogService';
+import { usePublicBlogPosts } from '../../../lib/services/usePublicBlogPosts';
 
 interface CaseStudyCardProps {
   title: string;
@@ -68,7 +68,7 @@ function CaseStudyCard({ title, excerpt, slug, image, readTime, index }: CaseStu
 }
 
 export function CaseStudies() {
-  const { blogPosts, isLoading } = useBlogService();
+  const { blogPosts, isLoading } = usePublicBlogPosts();
   const shouldReduceMotion = useReducedMotion();
 
   // Find case study posts by slug pattern
@@ -114,7 +114,7 @@ export function CaseStudies() {
               excerpt={post.excerpt}
               slug={post.slug}
               image={post.image || 'https://images.unsplash.com/photo-1516321318423-f06f70a504f3?w=800'}
-              readTime={post.read_time}
+              readTime={Number.parseInt(post.read_time, 10) || 1}
               index={idx}
             />
           ))}

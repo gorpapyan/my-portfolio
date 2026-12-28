@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import ChevronLeft from 'lucide-react/dist/esm/icons/chevron-left';
-import ChevronRight from 'lucide-react/dist/esm/icons/chevron-right';
-import Workflow from 'lucide-react/dist/esm/icons/workflow';
-import Code2 from 'lucide-react/dist/esm/icons/code-2';
-import Bug from 'lucide-react/dist/esm/icons/bug';
-import Database from 'lucide-react/dist/esm/icons/database';
+import { ChevronLeft, ChevronRight, Workflow, Code2, Bug, Database } from 'lucide-react';
 import { TechnologyCard } from './TechnologyCard';
 import { PaginationDots } from '../../ui/PaginationDots';
 import type { TechnologyItem } from '../../../lib/services/useTechnologyCatalog';

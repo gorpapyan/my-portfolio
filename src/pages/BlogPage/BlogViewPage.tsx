@@ -5,7 +5,7 @@ import { MarkdownRenderer } from '../../components/markdown/MarkdownRenderer';
 import { Toc } from '../../components/markdown/Toc';
 import { BlogCard } from './BlogCard';
 import { ShareButton } from '../../components/ShareButton';
-import { useBlogService, type LocalizedBlogPost } from '../../lib/services/useBlogService';
+import { usePublicBlogPosts, type LocalizedBlogPost } from '../../lib/services/usePublicBlogPosts';
 import { useToc } from '../../hooks/useToc';
 import { LoadingSpinner } from '../../components/loading/LoadingSpinner';
 import { useEffect, useState } from 'react';
@@ -45,7 +45,7 @@ function getRelatedPosts(currentPostId: string, allPosts: LocalizedBlogPost[], l
 export function BlogViewPage() {
   const { slug } = useParams<{ slug: string }>();
   const { t, language } = useLanguage();
-  const { blogPosts, isLoading, error, refreshBlogPosts } = useBlogService(language);
+  const { blogPosts, isLoading, error, refreshBlogPosts } = usePublicBlogPosts(language);
   const [isRetrying, setIsRetrying] = useState(false);
 
   // Find the blog post by slug

@@ -1,17 +1,22 @@
-import { useCallback, useState, useEffect, useMemo } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { supabase } from '../supabase';
 import { useLanguage, type Language } from '../../context/LanguageContext';
 import type { ZodSchema } from 'zod';
+import type { Database } from '../../types/database.types';
+
+type BaseTable = 'skills' | 'education' | 'experiences';
+type TranslationTable = 'skill_translations' | 'education_translations' | 'experience_translations';
+type Tables = Database['public']['Tables'];
 
 /**
  * Configuration for translated CRUD operations
  */
 export interface TranslatedCrudConfig<TBase, TTranslation, TInsert> {
   /** Base table name (e.g., 'experiences') */
-  tableName: string;
+  tableName: BaseTable;
 
   /** Translation table name (e.g., 'experience_translations') */
-  translationTable: string;
+  translationTable: TranslationTable;
 
   /** Foreign key field in translation table (e.g., 'experience_id') */
   foreignKey: keyof TTranslation;
@@ -21,6 +26,7 @@ export interface TranslatedCrudConfig<TBase, TTranslation, TInsert> {
 
   /** Zod schema for validation */
   schema: ZodSchema<TInsert>;
+  updateSchema: ZodSchema<Partial<TInsert>>;
 
   /** Optional: order field for sorting (default: 'order_index') */
   orderBy?: keyof TBase;
@@ -98,8 +104,8 @@ export interface TranslatedCrudService<TBase, TInsert, TUpdate> {
  * @param options - Optional language override
  * @returns Service object with CRUD operations
  */
-export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TInsert, TUpdate>(
-  config: TranslatedCrudConfig<TBase, TTranslation, TInsert, TUpdate>,
+export function useTranslatedCrud<TBase extends Tables[BaseTable]['Row'], TTranslation, TInsert extends Tables[BaseTable]['Insert'], TUpdate>(
+  config: TranslatedCrudConfig<TBase, TTranslation, TInsert>,
   options: { language?: Language } = {}
 ): TranslatedCrudService<TBase, TInsert, TUpdate> {
   const { language: contextLanguage } = useLanguage();
@@ -111,15 +117,11 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
     foreignKey,
     translationFields,
     schema,
+    updateSchema,
     orderBy = 'order_index' as keyof TBase,
     orderAscending = true,
     defaultLanguage = 'en' as Language
   } = config;
-  const stableTranslationFields = useMemo(
-    () => [...translationFields],
-    [JSON.stringify(translationFields)]
-  );
-
   const [data, setData] = useState<TBase[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -160,7 +162,7 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
 
         // Merge translation fields
         const mergedRow = { ...row };
-        stableTranslationFields.forEach(field => {
+        translationFields.forEach(field => {
           if (translation[field as string] !== undefined) {
             mergedRow[field as string] = translation[field as string];
           }
@@ -177,7 +179,7 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
     } finally {
       setIsLoading(false);
     }
-  }, [activeLanguage, tableName, translationTable, foreignKey, stableTranslationFields, orderBy, orderAscending]);
+  }, [activeLanguage, tableName, translationTable, foreignKey, translationFields, orderBy, orderAscending]);
 
   /**
    * Upsert translation for a record
@@ -189,7 +191,7 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
     };
 
     // Copy translation fields from payload
-    stableTranslationFields.forEach(field => {
+    translationFields.forEach(field => {
       if (payload[field as string] !== undefined) {
         translation[field as string] = payload[field as string];
       }
@@ -197,7 +199,7 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
 
     const { error: translationError} = await supabase
       .from(translationTable)
-      .upsert(translation, { onConflict: `${foreignKey as string},language` });
+      .upsert(translation as Tables[TranslationTable]['Insert'], { onConflict: `${foreignKey as string},language` });
 
     if (translationError) throw translationError;
   };
@@ -213,7 +215,7 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
       // Insert base record
       const { data: newItem, error: insertError } = await supabase
         .from(tableName)
-        .insert(validatedData as Record<string, unknown>)
+        .insert(validatedData)
         .select()
         .single();
 
@@ -224,7 +226,7 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
 
       // Optimistic update
       setData(prev =>
-        [...prev, { ...newItem, ...validatedData } as TBase]
+        [...prev, newItem as TBase]
           .sort((a: TBase, b: TBase) => ((a[orderBy] as number) || 0) - ((b[orderBy] as number) || 0))
       );
 
@@ -242,7 +244,7 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
   const update = async (id: string, itemData: TUpdate, language: Language = activeLanguage): Promise<TBase> => {
     try {
       // Validate input (partial schema)
-      const validatedData = schema.partial().parse(itemData);
+      const validatedData = updateSchema.parse(itemData);
 
       // Prepare base update (only non-translatable fields or default language)
       const baseUpdate: Record<string, unknown> = {};
@@ -254,9 +256,9 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
 
       // If updating default language, also update base table translatable fields
       if (language === defaultLanguage) {
-        stableTranslationFields.forEach(field => {
-          if (validatedData[field as string] !== undefined) {
-            baseUpdate[field as string] = validatedData[field as string];
+        translationFields.forEach(field => {
+          if (validatedData[field] !== undefined) {
+            baseUpdate[field as string] = validatedData[field];
           }
         });
       }
@@ -272,8 +274,8 @@ export function useTranslatedCrud<TBase extends { id: string }, TTranslation, TI
       if (updateError) throw updateError;
 
       // Check if we have any translatable fields to update
-      const hasTranslatableFields = stableTranslationFields.some(
-        field => validatedData[field as string] !== undefined
+      const hasTranslatableFields = translationFields.some(
+        field => validatedData[field] !== undefined
       );
 
       if (hasTranslatableFields) {

@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const technologySchema = z.object({
   slug: z.string().min(1, 'Slug is required').max(100, 'Slug too long'),
   language: z.enum(['en', 'ru', 'am'], {
-    errorMap: () => ({ message: 'Language must be en, ru, or am' })
+    error: () => ({ message: 'Language must be en, ru, or am' })
   }),
   title: z.string().min(1, 'Title is required').max(200, 'Title too long'),
   description: z.string().min(1, 'Description is required').max(1000, 'Description too long'),
@@ -20,7 +20,7 @@ export const technologyUpdateSchema = technologySchema.partial();
 export const technologyDetailSchema = z.object({
   technology_id: z.string().uuid('Invalid UUID'),
   language: z.enum(['en', 'ru', 'am'], {
-    errorMap: () => ({ message: 'Language must be en, ru, or am' })
+    error: () => ({ message: 'Language must be en, ru, or am' })
   }),
   detailed_description: z.array(z.string()).min(1, 'At least one detailed description is required'),
   tags: z.array(z.string()).min(1, 'At least one tag is required'),

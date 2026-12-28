@@ -38,6 +38,7 @@ describe('ScrollToTop', () => {
   });
 
   it('sets scroll restoration to manual while mounted', () => {
+    const scrollToSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     const original = window.history.scrollRestoration;
     window.history.scrollRestoration = 'auto';
     const previous = window.history.scrollRestoration;
@@ -51,6 +52,7 @@ describe('ScrollToTop', () => {
     expect(window.history.scrollRestoration).toBe('manual');
 
     unmount();
+    scrollToSpy.mockRestore();
     expect(window.history.scrollRestoration).toBe(previous);
     window.history.scrollRestoration = original;
   });

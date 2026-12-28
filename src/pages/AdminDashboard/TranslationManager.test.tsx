@@ -85,8 +85,8 @@ describe('TranslationManager', () => {
     const user = userEvent.setup();
     render(<TranslationManager />);
 
-    const allTab = screen.getByRole('tab', { name: 'Translation Management' });
-    const missingTab = screen.getByRole('tab', { name: 'Missing Translations' });
+    const allTab = screen.getByRole('tab', { name: /^Translation Management \d+$/ });
+    const missingTab = screen.getByRole('tab', { name: /^Missing Translations \d+$/ });
 
     expect(allTab).toHaveAttribute('aria-selected', 'true');
     expect(missingTab).toHaveAttribute('aria-selected', 'false');
@@ -100,7 +100,7 @@ describe('TranslationManager', () => {
     const user = userEvent.setup();
     render(<TranslationManager />);
 
-    await user.click(screen.getByRole('tab', { name: 'Missing Translations' }));
+    await user.click(screen.getByRole('tab', { name: /^Missing Translations \d+$/ }));
 
     expect(screen.getByLabelText('about.fallback.error RU Value')).toBeInTheDocument();
     expect(screen.getByLabelText('about.fallback.error AM Value')).toBeInTheDocument();

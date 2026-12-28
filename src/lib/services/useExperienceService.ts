@@ -51,6 +51,7 @@ export function useExperienceService(options: UseExperienceOptions = {}) {
     foreignKey: 'experience_id',
     translationFields: EXPERIENCE_TRANSLATION_FIELDS,
     schema: experienceSchema,
+    updateSchema: experienceSchema.partial(),
     orderBy: 'order_index',
     orderAscending: true,
     defaultLanguage: 'en'

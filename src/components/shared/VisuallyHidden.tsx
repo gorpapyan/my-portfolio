@@ -7,7 +7,7 @@ const visuallyHiddenStyle = {
   margin: '-1px',
   overflow: 'hidden',
   padding: 0,
-  position: 'absolute',
+  position: 'absolute' as const,
   whiteSpace: 'nowrap' as const,
   width: '1px'
 };

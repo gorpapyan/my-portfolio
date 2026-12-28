@@ -50,6 +50,7 @@ export function useEducationService(options: UseEducationOptions = {}) {
     foreignKey: 'education_id',
     translationFields: EDUCATION_TRANSLATION_FIELDS,
     schema: educationSchema,
+    updateSchema: educationSchema.partial(),
     orderBy: 'order_index',
     orderAscending: true,
     defaultLanguage: 'en'

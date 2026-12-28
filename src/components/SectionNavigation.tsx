@@ -1,9 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import User from 'lucide-react/dist/esm/icons/user';
-import Briefcase from 'lucide-react/dist/esm/icons/briefcase';
-import GraduationCap from 'lucide-react/dist/esm/icons/graduation-cap';
-import Lightbulb from 'lucide-react/dist/esm/icons/lightbulb';
+import { User, Briefcase, GraduationCap, Lightbulb } from 'lucide-react';
 import { TranslationText } from './shared/TranslationText';
 
 const sectionsBase = [

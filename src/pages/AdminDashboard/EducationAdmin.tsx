@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Edit from 'lucide-react/dist/esm/icons/edit';
-import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import { Edit, Trash2 } from 'lucide-react';
 import { useEducationService } from '../../lib/services/useEducationService';
 import { Education, EducationInsert } from '../../types/database.types';
 import { educationSchema } from '../../lib/schemas/educationSchema';
@@ -80,7 +79,7 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
 
           <FormField
             label={t('admin.education.form.degree')}
-            value={formData.degree}
+            value={formData.degree ?? ''}
             onChange={(value) => setFormData({ ...formData, degree: value })}
             error={errors.degree}
             placeholder={t('admin.education.degreePlaceholder')}
@@ -89,7 +88,7 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
 
           <FormField
             label={t('admin.education.form.school')}
-            value={formData.school}
+            value={formData.school ?? ''}
             onChange={(value) => setFormData({ ...formData, school: value })}
             error={errors.school}
             placeholder={t('admin.education.schoolPlaceholder')}
@@ -98,7 +97,7 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
 
           <FormField
             label={t('admin.education.form.year')}
-            value={formData.year}
+            value={formData.year ?? ''}
             onChange={(value) => setFormData({ ...formData, year: value })}
             error={errors.year}
             placeholder={t('admin.education.yearPlaceholder')}
@@ -107,7 +106,7 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
 
           <TextareaField
             label={t('admin.common.description')}
-            value={formData.description}
+            value={formData.description ?? ''}
             onChange={(value) => setFormData({ ...formData, description: value })}
             error={errors.description}
             rows={3}
@@ -118,7 +117,7 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
           <FormField
             type="number"
             label={t('admin.common.orderIndex')}
-            value={formData.order_index}
+            value={formData.order_index ?? ''}
             onChange={(value) => setFormData({ ...formData, order_index: parseInt(value) || 0 })}
             min={0}
           />

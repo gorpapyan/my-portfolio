@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Edit from 'lucide-react/dist/esm/icons/edit';
-import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import { Edit, Trash2 } from 'lucide-react';
 import { useExperienceService } from '../../lib/services/useExperienceService';
 import { Experience, ExperienceInsert } from '../../types/database.types';
 import { experienceSchema } from '../../lib/schemas/experienceSchema';
@@ -107,7 +106,7 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               label={t('admin.experience.form.role')}
-              value={formData.role}
+              value={formData.role ?? ''}
               onChange={(value) => setFormData({ ...formData, role: value })}
               error={errors.role}
               required
@@ -115,7 +114,7 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
 
             <FormField
               label={t('admin.experience.form.company')}
-              value={formData.company}
+              value={formData.company ?? ''}
               onChange={(value) => setFormData({ ...formData, company: value })}
               error={errors.company}
               required
@@ -124,7 +123,7 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
 
           <FormField
             label={t('admin.experience.form.period')}
-            value={formData.period}
+            value={formData.period ?? ''}
             onChange={(value) => setFormData({ ...formData, period: value })}
             error={errors.period}
             placeholder={t('admin.experience.periodPlaceholder')}
@@ -133,7 +132,7 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
 
           <TextareaField
             label={t('admin.common.description')}
-            value={formData.description}
+            value={formData.description ?? ''}
             onChange={(value) => setFormData({ ...formData, description: value })}
             error={errors.description}
             rows={3}
@@ -183,7 +182,7 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
           <FormField
             type="number"
             label={t('admin.common.orderIndex')}
-            value={formData.order_index}
+            value={formData.order_index ?? ''}
             onChange={(value) => setFormData({ ...formData, order_index: parseInt(value) || 0 })}
             min={0}
           />

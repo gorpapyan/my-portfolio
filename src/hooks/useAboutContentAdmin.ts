@@ -38,7 +38,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { clearAboutCache } from '../lib/db/getAbout';
+import { clearAboutCache, type AboutTranslations, type AboutBase } from '../lib/db/getAbout';
 import { clearSiteAssetCache } from '../lib/db/getSiteAsset';
 import type { Language } from '../context/LanguageContext';
 
@@ -59,14 +59,23 @@ type LanguageItem = { id: string; order_index: number; name: string; level?: str
 export interface SectionConfig {
   id: string;
   label: string;
-  base: string;
-  translation: string;
+  base: Exclude<AboutBase, 'about_languages'>;
+  translation: Exclude<AboutTranslations, 'about_language_translations'>;
   foreignKey: string;
   valueKey: string;
   items: TextItem[];
   setItems: React.Dispatch<React.SetStateAction<TextItem[]>>;
   newValue: string;
   setNewValue: React.Dispatch<React.SetStateAction<string>>;
+}
+
+function textTranslation(table: SectionConfig['translation'], id: string, language: Language, text: string) {
+  switch (table) {
+    case 'about_professional_journey_translations': return { journey_id: id, language, text };
+    case 'about_philosophy_translations': return { philosophy_id: id, language, text };
+    case 'about_toolbox_translations': return { toolbox_item_id: id, language, label: text };
+    case 'about_key_result_translations': return { key_result_id: id, language, summary: text };
+  }
 }
 
 export interface AboutContentAdminData {
@@ -96,7 +105,7 @@ export interface AboutContentAdminData {
 
 const PORTRAIT_ASSET_KEY = 'about_portrait';
 
-async function fetchBase(table: string) {
+async function fetchBase(table: AboutBase) {
   const { data, error } = await supabase
     .from(table)
     .select('id,order_index')
@@ -105,7 +114,7 @@ async function fetchBase(table: string) {
   return (data ?? []) as BaseRow[];
 }
 
-async function fetchTranslations(table: string, language: Language) {
+async function fetchTranslations(table: AboutTranslations, language: Language) {
   const { data, error } = await supabase
     .from(table)
     .select('*')
@@ -352,11 +361,7 @@ export function useAboutContentAdmin(
 
     const { error: translationError } = await supabase
       .from(config.translation)
-      .insert({
-        [config.foreignKey]: baseRow.id,
-        language: activeLanguage,
-        [config.valueKey]: config.newValue.trim(),
-      });
+      .insert(textTranslation(config.translation, baseRow.id, activeLanguage, config.newValue.trim()));
     if (translationError) {
       setError(translationError.message);
       return;
@@ -370,11 +375,7 @@ export function useAboutContentAdmin(
   const handleSaveText = useCallback(async (config: SectionConfig, item: TextItem) => {
     const { error: translationError } = await supabase
       .from(config.translation)
-      .upsert({
-        [config.foreignKey]: item.id,
-        language: activeLanguage,
-        [config.valueKey]: item.value.trim(),
-      }, { onConflict: `${config.foreignKey},language` });
+      .upsert(textTranslation(config.translation, item.id, activeLanguage, item.value.trim()), { onConflict: `${config.foreignKey},language` });
     if (translationError) {
       setError(translationError.message);
       return;

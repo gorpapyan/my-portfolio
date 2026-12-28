@@ -1,16 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import Settings from 'lucide-react/dist/esm/icons/settings';
-import LogOut from 'lucide-react/dist/esm/icons/log-out';
-import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
-import FileText from 'lucide-react/dist/esm/icons/file-text';
-import Briefcase from 'lucide-react/dist/esm/icons/briefcase';
-import GraduationCap from 'lucide-react/dist/esm/icons/graduation-cap';
-import Code2 from 'lucide-react/dist/esm/icons/code-2';
-import Cpu from 'lucide-react/dist/esm/icons/cpu';
-import Languages from 'lucide-react/dist/esm/icons/languages';
-import User from 'lucide-react/dist/esm/icons/user';
-import FolderOpen from 'lucide-react/dist/esm/icons/folder-open';
-import Flag from 'lucide-react/dist/esm/icons/flag';
+import { Settings, LogOut, ArrowLeft, FileText, Briefcase, GraduationCap, Code2, Cpu, Languages, User, FolderOpen, Flag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../components/shared/Card';
 import { useAuth } from '../../context/AuthContext';

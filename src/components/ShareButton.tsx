@@ -1,9 +1,5 @@
 import { useState } from 'react';
-import Share2 from 'lucide-react/dist/esm/icons/share-2';
-import Twitter from 'lucide-react/dist/esm/icons/twitter';
-import Linkedin from 'lucide-react/dist/esm/icons/linkedin';
-import Copy from 'lucide-react/dist/esm/icons/copy';
-import Check from 'lucide-react/dist/esm/icons/check';
+import { Share2, Twitter, Linkedin, Copy, Check } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface ShareButtonProps {
@@ -77,7 +73,7 @@ export function ShareButton({ title, url, className = "" }: ShareButtonProps) {
           {/* Menu */}
           <div className="absolute top-full left-0 mt-[var(--space-8)] bg-[var(--surface)] backdrop-blur-sm rounded-[var(--radius-md)] border border-[var(--border)] p-[var(--space-8)] z-20 min-w-[12rem]">
             <div className="stack [--stack-space:var(--space-4)]">
-              {navigator.share && (
+              {typeof navigator.share === 'function' && (
                 <button
                   onClick={handleNativeShare}
                   className="w-full flex items-center gap-[var(--space-12)] px-[var(--space-12)] py-[var(--space-8)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-strong)] rounded-[var(--radius-sm)] transition-colors"

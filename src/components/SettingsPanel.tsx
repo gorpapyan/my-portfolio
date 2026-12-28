@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import Settings from 'lucide-react/dist/esm/icons/settings';
+import { Settings } from 'lucide-react';
 
 interface SettingsPanelProps {
   onSoundToggle: (enabled: boolean) => void;

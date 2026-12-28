@@ -1,10 +1,5 @@
 import { useMemo, useState, useEffect, useCallback, useId } from 'react';
-import Plus from 'lucide-react/dist/esm/icons/plus';
-import Copy from 'lucide-react/dist/esm/icons/copy';
-import Search from 'lucide-react/dist/esm/icons/search';
-import Filter from 'lucide-react/dist/esm/icons/filter';
-import Download from 'lucide-react/dist/esm/icons/download';
-import AlertCircle from 'lucide-react/dist/esm/icons/alert-circle';
+import { Plus, Copy, Search, Filter, Download, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { TranslationText } from '../../components/shared/TranslationText';
 import { VisuallyHidden } from '../../components/shared/VisuallyHidden';
@@ -644,7 +639,6 @@ export function TranslationManager() {
       {/* Modals */}
       {showEditor && (
         <UnifiedTranslationModal
-          mode="simple"
           isOpen={showEditor}
           language={selectedLanguage}
           translation={editingTranslation}

@@ -1,11 +1,7 @@
 import { useState } from 'react';
-import Plus from 'lucide-react/dist/esm/icons/plus';
-import Edit from 'lucide-react/dist/esm/icons/edit';
-import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
-import Eye from 'lucide-react/dist/esm/icons/eye';
-import EyeOff from 'lucide-react/dist/esm/icons/eye-off';
+import { Plus, Edit, Trash2, Eye, EyeOff } from 'lucide-react';
 import { Card } from '../../components/shared/Card';
-import { useBlogService } from '../../lib/services/useBlogService';
+import { useBlogAdmin } from '../../lib/services/useBlogAdmin';
 import { useBlogAdminState } from '../../lib/services/useBlogAdminState';
 import { BlogPostForm } from '../../components/admin/BlogPostForm';
 import { blogPostSchema } from '../../lib/schemas/blogSchema';
@@ -22,7 +18,7 @@ interface BlogAdminProps {
  * Displayed as a modal overlay
  */
 export function BlogAdmin({ onClose }: BlogAdminProps) {
-  const { blogPosts, isLoading, createBlogPost, updateBlogPost, deleteBlogPost } = useBlogService();
+  const { blogPosts, isLoading, createBlogPost, updateBlogPost, deleteBlogPost } = useBlogAdmin();
   const {
     showEditor,
     setShowEditor,

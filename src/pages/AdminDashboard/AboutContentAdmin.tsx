@@ -1,6 +1,4 @@
-import Plus from 'lucide-react/dist/esm/icons/plus';
-import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
-import Save from 'lucide-react/dist/esm/icons/save';
+import { Plus, Trash2, Save } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { TranslationText } from '../../components/shared/TranslationText';
 import { ImageUpload } from '../../components/admin/ImageUpload';

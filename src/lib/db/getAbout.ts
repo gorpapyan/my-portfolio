@@ -1,3 +1,4 @@
+import type { Language } from '../../context/LanguageContext';
 import type { Database } from '../../types/database.types';
 import { supabase } from '../supabase';
 
@@ -19,8 +20,11 @@ export type AboutContent = {
   languages: AboutLanguage[];
 };
 
+type AboutTable = Extract<keyof Database['public']['Tables'], `about_${string}`>;
+export type AboutTranslations = Extract<AboutTable, `${string}_translations`>;
+export type AboutBase = Exclude<AboutTable, AboutTranslations>;
+
 type BaseRow = { id: string; order_index: number };
-type LanguageTranslation = Database['public']['Tables']['about_language_translations']['Row'];
 
 const DEFAULT_LANG = 'en';
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -35,7 +39,7 @@ export function clearAboutCache(language?: string) {
   cache.clear();
 }
 
-async function fetchBase(table: string): Promise<BaseRow[]> {
+async function fetchBase(table: AboutBase): Promise<BaseRow[]> {
   const { data, error } = await supabase
     .from(table)
     .select('id,order_index')
@@ -49,12 +53,12 @@ async function fetchBase(table: string): Promise<BaseRow[]> {
   return (data ?? []) as BaseRow[];
 }
 
-async function fetchTranslations<T extends { language: string }>(
-  table: string,
-  language: string
-): Promise<T[]> {
+async function fetchTranslations<T extends AboutTranslations>(
+  table: T,
+  language: Language
+): Promise<Database['public']['Tables'][T]['Row'][]> {
   const { data, error } = await supabase
-    .from(table)
+    .from(table as AboutTranslations)
     .select('*')
     .eq('language', language);
 
@@ -63,33 +67,35 @@ async function fetchTranslations<T extends { language: string }>(
     return [];
   }
 
-  return (data ?? []) as T[];
+  return (data ?? []) as Database['public']['Tables'][T]['Row'][];
 }
 
 async function loadTextSection(
-  baseTable: string,
-  translationTable: string,
+  baseTable: AboutBase,
+  translationTable: Exclude<AboutTranslations, 'about_language_translations'>,
   foreignKey: string,
   valueKey: 'text' | 'label' | 'summary',
-  language: string
+  language: Language
 ): Promise<string[]> {
   const [baseRows, translations, fallbackTranslations] = await Promise.all([
     fetchBase(baseTable),
-    fetchTranslations<Record<string, string> & { language: string }>(translationTable, language),
+    fetchTranslations(translationTable, language),
     language === DEFAULT_LANG
       ? Promise.resolve([])
-      : fetchTranslations<Record<string, string> & { language: string }>(translationTable, DEFAULT_LANG),
+      : fetchTranslations(translationTable, DEFAULT_LANG),
   ]);
 
   const byId = new Map<string, string>();
   for (const row of fallbackTranslations) {
-    const id = row[foreignKey];
-    const value = row[valueKey];
+    const fields: Record<string, string> = row;
+    const id = fields[foreignKey];
+    const value = fields[valueKey];
     if (id && value) byId.set(id, value);
   }
   for (const row of translations) {
-    const id = row[foreignKey];
-    const value = row[valueKey];
+    const fields: Record<string, string> = row;
+    const id = fields[foreignKey];
+    const value = fields[valueKey];
     if (id && value) byId.set(id, value);
   }
 
@@ -98,13 +104,13 @@ async function loadTextSection(
     .filter((value): value is string => Boolean(value));
 }
 
-async function loadLanguageSection(language: string): Promise<AboutLanguage[]> {
+async function loadLanguageSection(language: Language): Promise<AboutLanguage[]> {
   const [baseRows, translations, fallbackTranslations] = await Promise.all([
     fetchBase('about_languages'),
-    fetchTranslations<LanguageTranslation>('about_language_translations', language),
+    fetchTranslations('about_language_translations', language),
     language === DEFAULT_LANG
       ? Promise.resolve([])
-      : fetchTranslations<LanguageTranslation>('about_language_translations', DEFAULT_LANG),
+      : fetchTranslations('about_language_translations', DEFAULT_LANG),
   ]);
 
   const byId = new Map<string, AboutLanguage>();
@@ -129,7 +135,7 @@ async function loadLanguageSection(language: string): Promise<AboutLanguage[]> {
     .filter((value): value is AboutLanguage => Boolean(value?.name));
 }
 
-export async function getAbout(language: string = DEFAULT_LANG): Promise<AboutContent> {
+export async function getAbout(language: Language = DEFAULT_LANG): Promise<AboutContent> {
   const now = Date.now();
   const cached = cache.get(language);
   if (cached && now - cached.fetchedAt < CACHE_TTL_MS) {

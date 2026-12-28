@@ -21,7 +21,11 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../supabase';
-import { ZodSchema } from 'zod';
+import type { ZodSchema } from 'zod';
+import type { Database } from '../../types/database.types';
+
+type TableName = 'projects' | 'technologies' | 'feature_flags';
+type Tables = Database['public']['Tables'][TableName];
 
 /**
  * Configuration for the simple CRUD hook
@@ -30,7 +34,7 @@ import { ZodSchema } from 'zod';
  */
 export interface SimpleCrudConfig<TBase, TInsert> {
   /** Name of the database table */
-  tableName: string;
+  tableName: TableName;
   /** Zod schema for validation on insert */
   schema: ZodSchema<TInsert>;
   /** Field to order results by (optional) */
@@ -76,9 +80,9 @@ export interface SimpleCrudService<TBase, TInsert, TUpdate> {
  * @returns Service object with data and CRUD operations
  */
 export function useSimpleCrud<
-  TBase extends { id: string },
-  TInsert,
-  TUpdate
+  TBase extends Tables['Row'],
+  TInsert extends Tables['Insert'],
+  TUpdate extends Tables['Update']
 >(
   config: SimpleCrudConfig<TBase, TInsert>
 ): SimpleCrudService<TBase, TInsert, TUpdate> {
@@ -127,22 +131,10 @@ export function useSimpleCrud<
         // Validate input
         const validatedData = schema.parse(itemData);
 
-        // Create optimistic temporary record
-        const tempId = `temp-${Date.now()}`;
-        const tempRecord = {
-          id: tempId,
-          ...validatedData,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        } as TBase;
-
-        // Optimistic update
-        setData(prev => [...prev, tempRecord]);
-
         // Insert into database
         const { data: newRecord, error: supabaseError } = await supabase
           .from(tableName)
-          .insert(validatedData as Record<string, unknown>)
+          .insert(validatedData)
           .select()
           .single();
 
@@ -150,13 +142,11 @@ export function useSimpleCrud<
           throw supabaseError;
         }
 
-        // Replace temp with real data
-        setData(prev => prev.map(item => (item.id === tempId ? newRecord as TBase : item)));
+        // Use the persisted ID and defaults.
+        setData(prev => [...prev, newRecord as TBase]);
 
         return newRecord as TBase;
       } catch (err) {
-        // Revert optimistic update
-        setData(prev => prev.filter(item => !item.id.startsWith('temp-')));
         console.error(`Error creating ${tableName} record:`, err);
         throw err;
       }
@@ -181,7 +171,7 @@ export function useSimpleCrud<
         // Update in database
         const { data: updatedRecord, error: supabaseError } = await supabase
           .from(tableName)
-          .update(validatedData as Record<string, unknown>)
+          .update(validatedData)
           .eq('id', id)
           .select()
           .single();

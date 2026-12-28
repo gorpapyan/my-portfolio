@@ -48,6 +48,7 @@ export function useSkillService(options: UseSkillOptions = {}) {
     foreignKey: 'skill_id',
     translationFields: SKILL_TRANSLATION_FIELDS,
     schema: skillSchema,
+    updateSchema: skillSchema.partial(),
     orderBy: 'order_index',
     orderAscending: true,
     defaultLanguage: 'en'

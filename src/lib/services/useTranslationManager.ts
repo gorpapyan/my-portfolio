@@ -44,10 +44,7 @@ export function useTranslationManager(translationService: TranslationService): T
   const [showImportExport, setShowImportExport] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
 
-  const categories = ['all', 'nav', 'hero', 'pages', 'about', 'skills', 'contact', 'footer', 'settings', 'technologies'];
-  // Include newly used categories for auditing
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const _auditCategories = ['blog', 'portfolioNav', 'statistics', 'projects', 'language', 'errors'];
+  const categories = ['all', 'nav', 'hero', 'pages', 'about', 'skills', 'contact', 'footer', 'settings', 'technologies', 'blog', 'portfolioNav', 'statistics', 'projects', 'language', 'errors'];
 
   const filteredTranslations = Object.entries(translationService.translations[selectedLanguage] || {})
     .filter(([key, value]) => {

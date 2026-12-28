@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import X from 'lucide-react/dist/esm/icons/x';
+import { X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface Translation {

@@ -3,6 +3,8 @@ import { ArrowUpRight, ArrowRight, Play } from 'lucide-react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import type { PublicFeatureFlags } from '../lib/services/usePublicFeatureFlags';
+import { LabEvidence } from '../components/LabEvidence';
+import { LabDashboard } from '../components/LabDashboard';
 import { labRepo } from '../content/studies';
 import mountainTests from '../../tests/khustup.spec.ts?raw';
 import portfolioTests from '../../tests/portfolio.spec.ts?raw';
@@ -38,7 +40,10 @@ function PageChecks() {
   const { language, t } = useLanguage();
   const [results, setResults] = useState<Record<string, boolean>>();
 
+  const [loadMs, setLoadMs] = useState<number>();
   function run() {
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (entry && entry.loadEventEnd > 0) setLoadMs(Math.round(entry.loadEventEnd));
     const root = document.documentElement;
     const main = document.querySelector('main#main-content');
     const headings = document.querySelectorAll('h1');
@@ -56,6 +61,7 @@ function PageChecks() {
         <Play size={16} aria-hidden="true" />{t('portfolio.runChecks')}
       </button>
       <div id="check-results" aria-live="polite" aria-atomic="true">
+        {loadMs !== undefined && <p>{t('portfolio.loadTime')} · {loadMs} ms</p>}
         {results && <div className="checks">
           {Object.entries(results).map(([key, passed]) => (
             <div key={key}>
@@ -75,7 +81,9 @@ export function LabPage() {
   return (
     <div className="wrap page">
       <h1>{t('portfolio.lab')}</h1>
-      <p className="lede">{t('portfolio.labIntro')}</p>
+      <p className="lede">{t('portfolio.labOverview')}</p>
+      <LabDashboard />
+      <LabEvidence />
       <Replay />
       {isFeatureEnabled('work_section') && <Link className="text-link" to="/work/checkout">{t('portfolio.read')} <ArrowRight size={17} /></Link>}
       <section className="band">

@@ -1,3 +1,8 @@
+import { useOutletContext } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
+import type { PublicFeatureFlags } from '../lib/services/usePublicFeatureFlags';
+import type { AboutContent } from '../lib/db/getAbout';
+import type { Experience, Education, Skill } from '../types/database.types';
 import { useAboutPageData } from '../hooks/useAboutPageData';
 import { useExperienceService } from '../lib/services/useExperienceService';
 import { useEducationService } from '../lib/services/useEducationService';
@@ -6,10 +11,32 @@ import { ResumeButton } from '../components/ResumeButton';
 import { MarkdownRenderer } from '../components/markdown/MarkdownRenderer';
 
 export function AboutPage() {
-  const { aboutContent: info, portraitUrl, t, errorKey } = useAboutPageData();
+  const { isLoading, error } = useOutletContext<PublicFeatureFlags>();
+  return isLoading || error ? <Profile /> : <PublishedProfile />;
+}
+
+function PublishedProfile() {
+  const { aboutContent: info, portraitUrl } = useAboutPageData();
   const { experiences, isLoading } = useExperienceService();
   const { education } = useEducationService();
   const { skills } = useSkillService();
+  return <Profile {...{ info, portraitUrl, experiences, education, skills, isLoading }} />;
+}
+
+type ProfileProps = {
+  info?: AboutContent;
+  portraitUrl?: string | null;
+  experiences?: Experience[];
+  education?: Education[];
+  skills?: Skill[];
+  isLoading?: boolean;
+};
+
+function Profile({
+  info = { professionalJourney: [], keyResults: [], philosophy: [], toolbox: [], languages: [] },
+  portraitUrl, experiences = [], education = [], skills = [], isLoading = false,
+}: ProfileProps) {
+  const { t } = useLanguage();
   const portrait = import.meta.env.BASE_URL + 'portrait.jpg';
 
   return (
@@ -24,7 +51,6 @@ export function AboutPage() {
           <ResumeButton />
         </div>
       </section>
-      {errorKey && <p role="status">{t('portfolio.loadError')}</p>}
       <section id="experience">
         <h2>{t('about.experience.title')}</h2>
         <div>

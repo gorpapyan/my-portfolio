@@ -1,7 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import HelpCircle from 'lucide-react/dist/esm/icons/help-circle';
-import X from 'lucide-react/dist/esm/icons/x';
+import { HelpCircle, X } from 'lucide-react';
 
 export default function HelpTooltip() {
   const [isOpen, setIsOpen] = useState(false);

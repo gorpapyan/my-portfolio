@@ -1,6 +1,4 @@
-import Github from 'lucide-react/dist/esm/icons/github';
-import Linkedin from 'lucide-react/dist/esm/icons/linkedin';
-import X from 'lucide-react/dist/esm/icons/x';
+import { Github, Linkedin, X } from 'lucide-react';
 import { Shimmer } from '../ui/Shimmer';
 
 export function SocialLinks() {

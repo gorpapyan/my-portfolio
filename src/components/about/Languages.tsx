@@ -1,4 +1,4 @@
-import LanguagesIcon from 'lucide-react/dist/esm/icons/languages';
+import { LanguagesIcon } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { TranslationText } from '../../components/shared/TranslationText';

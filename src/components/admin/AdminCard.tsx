@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
-import Edit from 'lucide-react/dist/esm/icons/edit';
-import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
+import { Edit, Trash2 } from 'lucide-react';
 
 interface AdminCardProps {
   children: ReactNode;

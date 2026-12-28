@@ -4,12 +4,12 @@ import { Hero } from '../components/home/Hero';
 import { Studies } from '../components/Studies';
 import { useLanguage } from '../context/LanguageContext';
 import type { PublicFeatureFlags } from '../lib/services/usePublicFeatureFlags';
-import { PublishedNotes } from './BlogPage';
+import { PublishedNotes, NotesPreview } from './BlogPage';
 import { Projects } from './WorkPage';
 
 export function HomePage() {
   const { t } = useLanguage();
-  const { isFeatureEnabled: enabled } = useOutletContext<PublicFeatureFlags>();
+  const { isFeatureEnabled: enabled, error } = useOutletContext<PublicFeatureFlags>();
   const work = enabled('work_section');
   const featured = work && enabled('featured_projects_section');
   const cases = enabled('case_studies_section');
@@ -25,7 +25,7 @@ export function HomePage() {
               <Link className="text-link" to="/work">{t('portfolio.all')} <ArrowRight size={17} /></Link>
             </div>
             <Studies limit={cases ? 2 : 1} />
-            {featured && <Projects featured />}
+            {featured && !error && <Projects featured />}
           </section>
         )}
         <section className="lab-promo">
@@ -37,7 +37,7 @@ export function HomePage() {
           <Link className="action" to="/lab">{t('portfolio.openLab')}<ArrowRight size={17} /></Link>
         </section>
         {enabled('blog_section') && (latest || cases) && (
-          <PublishedNotes home latest={latest} cases={cases} />
+          error ? <NotesPreview /> : <PublishedNotes home latest={latest} cases={cases} />
         )}
       </div>
     </>

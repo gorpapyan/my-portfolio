@@ -4,6 +4,7 @@ const base = '/my-portfolio/';
 const flags = ['language_selector', 'work_section', 'blog_section', 'featured_projects_section', 'latest_articles_section', 'case_studies_section'];
 
 async function fixtures(page: Page, enabled = flags) {
+  await page.route('https://api.github.com/**', route => route.fulfill({ json: { workflow_runs: [] } }));
   await page.route('**/rest/v1/**', route => {
     const table = new URL(route.request().url()).pathname.split('/').pop();
     if (table === 'feature_flags') return route.fulfill({ json: flags.map(flag_key => ({ flag_key, enabled: enabled.includes(flag_key) })) });

@@ -10,7 +10,8 @@ import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import rehypeStringify from 'rehype-stringify';
 import { visit } from 'unist-util-visit';
-import { Root } from 'mdast';
+import type { Root } from 'mdast';
+import type { Root as HastRoot } from 'hast';
 
 type HastNode = {
   type?: string;
@@ -33,8 +34,8 @@ export type AppTheme = 'light' | 'dark';
  * Custom rehype plugin to add data attributes to code blocks for React copy button
  */
 function rehypeCodeMeta() {
-  return (tree: HastNode) => {
-    visit(tree as unknown as HastNode, 'element', (node: HastNode) => {
+  return (tree: HastRoot) => {
+    visit(tree, 'element', (node: HastNode) => {
       // Handle both figure (with titles) and direct pre elements
       const isFigure = node.tagName === 'figure' && node.properties?.['data-rehype-pretty-code-figure'] !== undefined;
       const isPre = node.tagName === 'pre';
@@ -89,7 +90,7 @@ function rehypeCodeMeta() {
  * Configure sanitization schema to allow safe GFM elements
  * while preventing XSS attacks
  */
-const sanitizeSchema = {
+const sanitizeSchema: typeof defaultSchema = {
   ...defaultSchema,
   attributes: {
     ...defaultSchema.attributes,
@@ -183,7 +184,7 @@ function createProcessor(theme: AppTheme = 'dark') {
       },
     } as Parameters<typeof rehypePrettyCode>[0])
     .use(rehypeCodeMeta)
-    .use(rehypeSanitize, sanitizeSchema as Parameters<typeof rehypeSanitize>[0])
+    .use(rehypeSanitize, sanitizeSchema)
     .use(rehypeStringify);
 }
 

@@ -1,8 +1,5 @@
 import { useState } from 'react';
-import Edit from 'lucide-react/dist/esm/icons/edit';
-import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
-import Star from 'lucide-react/dist/esm/icons/star';
-import StarOff from 'lucide-react/dist/esm/icons/star-off';
+import { Edit, Trash2, Star, StarOff, Plus } from 'lucide-react';
 import { Card } from '../../components/shared/Card';
 import { ImageUpload } from '../../components/admin/ImageUpload';
 import { useProjectService } from '../../lib/services/useProjectService';

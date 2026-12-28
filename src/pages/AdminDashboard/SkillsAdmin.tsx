@@ -1,3 +1,4 @@
+import { Edit, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useSkillService } from '../../lib/services/useSkillService';
 import { Skill, SkillInsert } from '../../types/database.types';
@@ -85,7 +86,7 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               label={t('admin.skills.form.title')}
-              value={formData.title}
+              value={formData.title ?? ''}
               onChange={(value) => setFormData({ ...formData, title: value })}
               error={errors.title}
               required
@@ -93,7 +94,7 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
 
             <SelectField
               label={t('admin.skills.form.icon')}
-              value={formData.icon}
+              value={formData.icon ?? ''}
               onChange={(value) => setFormData({ ...formData, icon: value })}
               options={iconOptions.map((icon) => ({ value: icon, label: icon }))}
             />
@@ -101,7 +102,7 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
 
           <TextareaField
             label={t('admin.common.description')}
-            value={formData.description}
+            value={formData.description ?? ''}
             onChange={(value) => setFormData({ ...formData, description: value })}
             error={errors.description}
             rows={3}
@@ -112,7 +113,7 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
             <FormField
               type="number"
               label={t('admin.skills.form.level')}
-              value={formData.level}
+              value={formData.level ?? ''}
               onChange={(value) => setFormData({ ...formData, level: parseInt(value) || 0 })}
               error={errors.level}
               min={0}
@@ -123,7 +124,7 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
             <FormField
               type="number"
               label={t('admin.common.orderIndex')}
-              value={formData.order_index}
+              value={formData.order_index ?? ''}
               onChange={(value) => setFormData({ ...formData, order_index: parseInt(value) || 0 })}
               min={0}
             />

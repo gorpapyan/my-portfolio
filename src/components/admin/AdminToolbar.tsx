@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import Plus from 'lucide-react/dist/esm/icons/plus';
+import { Plus } from 'lucide-react';
 import { Language } from '../../context/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 

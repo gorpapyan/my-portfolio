@@ -29,11 +29,11 @@ export function AdminPage() {
   }, [raw]);
 
   const validation = useMemo(() => {
-    if (!parseResult.ok) return { success: false, message: parseResult.message };
+    if (!parseResult.ok) return { success: false as const, message: parseResult.message };
     const result = AboutDataSchema.safeParse(parseResult.value);
     return result.success
-      ? { success: true, data: result.data }
-      : { success: false, message: result.error.message };
+      ? { success: true as const, data: result.data }
+      : { success: false as const, message: result.error.message };
   }, [parseResult]);
 
   return (

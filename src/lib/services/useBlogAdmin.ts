@@ -9,7 +9,7 @@ import { usePublicBlogPosts, type PublicBlogPostsService } from './usePublicBlog
  * Extends PublicBlogPostsService with create, update, and delete capabilities
  */
 export interface BlogAdminService extends PublicBlogPostsService {
-  createBlogPost: (blogPost: BlogPostInsert, translations: BlogPostTranslationInsert[]) => Promise<void>;
+  createBlogPost: (blogPost: BlogPostInsert, translations?: Omit<BlogPostTranslationInsert, 'blog_post_id'>[]) => Promise<void>;
   updateBlogPost: (id: string, updates: BlogPostUpdate) => Promise<void>;
   deleteBlogPost: (id: string) => Promise<void>;
 }
@@ -54,7 +54,7 @@ export function useBlogAdmin(): BlogAdminService {
    * @param {BlogPostTranslationInsert[]} translations - Translations for all languages
    */
   const createBlogPost = useCallback(
-    async (blogPost: BlogPostInsert, translations: BlogPostTranslationInsert[]) => {
+    async (blogPost: BlogPostInsert, translations?: Omit<BlogPostTranslationInsert, 'blog_post_id'>[]) => {
       try {
         // Validate input
         const validatedData = blogPostInsertSchema.parse(blogPost);
@@ -71,17 +71,12 @@ export function useBlogAdmin(): BlogAdminService {
 
         const typedPost = newPost as BlogPost;
 
-        // Create translations for all languages
-        const translationsToInsert = translations.map(t => ({
-          ...t,
-          blog_post_id: typedPost.id
-        }));
-
-        const { error: translationsError } = await supabase
-          .from('blog_post_translations')
-          .insert(translationsToInsert);
-
-        if (translationsError) throw translationsError;
+        // A single-language post already has its default text on the base row.
+        if (translations?.length) {
+          const rows = translations.map(t => ({ ...t, blog_post_id: typedPost.id }));
+          const { error } = await supabase.from('blog_post_translations').insert(rows);
+          if (error) throw error;
+        }
 
         // Refresh posts to include the new one
         await publicService.refreshBlogPosts();
@@ -107,7 +102,7 @@ export function useBlogAdmin(): BlogAdminService {
 
         const { error } = await supabase
           .from('blog_posts')
-          .update(validatedData as never)
+          .update(validatedData)
           .eq('id', id)
           .select()
           .single();

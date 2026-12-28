@@ -43,7 +43,7 @@ import { ZodSchema } from 'zod';
 import type { Language } from '../context/LanguageContext';
 import { mapZodErrors } from '../lib/utils/zodErrorHandler';
 
-export interface UseAdminCrudFormConfig<TItem extends { id: string }, TInsert, TUpdate> {
+export interface UseAdminCrudFormConfig<TItem extends { id: string }, TInsert> {
   /** Array of items from the service */
   items: TItem[];
   /** Loading state from the service */
@@ -51,7 +51,7 @@ export interface UseAdminCrudFormConfig<TItem extends { id: string }, TInsert, T
   /** Create function from the service */
   createItem: (data: TInsert, language?: Language) => Promise<TItem>;
   /** Update function from the service */
-  updateItem: (id: string, data: TUpdate, language?: Language) => Promise<TItem>;
+  updateItem: (id: string, data: Partial<TInsert>, language?: Language) => Promise<TItem>;
   /** Delete function from the service */
   deleteItem: (id: string) => Promise<void>;
   /** Zod schema for validation */
@@ -88,10 +88,9 @@ export interface UseAdminCrudFormReturn<TItem, TInsert> {
  */
 export function useAdminCrudForm<
   TItem extends { id: string },
-  TInsert,
-  TUpdate = Partial<TInsert>
+  TInsert
 >(
-  config: UseAdminCrudFormConfig<TItem, TInsert, TUpdate>
+  config: UseAdminCrudFormConfig<TItem, TInsert>
 ): UseAdminCrudFormReturn<TItem, TInsert> {
   const {
     createItem,
@@ -127,7 +126,7 @@ export function useAdminCrudForm<
         const validatedData = schema.parse(formData);
 
         if (editingItem) {
-          await updateItem(editingItem.id, validatedData as TUpdate, language);
+          await updateItem(editingItem.id, validatedData, language);
         } else {
           await createItem(validatedData, language);
         }

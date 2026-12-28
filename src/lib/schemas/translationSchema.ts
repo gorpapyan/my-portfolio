@@ -4,7 +4,7 @@ import { z } from 'zod';
 export const translationSchema = z.object({
   key: z.string().min(1, 'Key is required').max(255, 'Key too long'),
   language: z.enum(['en', 'ru', 'am'], {
-    errorMap: () => ({ message: 'Language must be en, ru, or am' })
+    error: () => ({ message: 'Language must be en, ru, or am' })
   }),
   value: z.string().min(1, 'Value is required'),
   category: z.string().min(1, 'Category is required').max(50, 'Category too long').optional()

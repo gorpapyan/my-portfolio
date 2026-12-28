@@ -1,9 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import Plus from 'lucide-react/dist/esm/icons/plus';
-import Search from 'lucide-react/dist/esm/icons/search';
-import Filter from 'lucide-react/dist/esm/icons/filter';
-import Download from 'lucide-react/dist/esm/icons/download';
-import AlertCircle from 'lucide-react/dist/esm/icons/alert-circle';
+import { Plus, Search, Filter, Download, AlertCircle } from 'lucide-react';
 import { Card } from '../../components/shared/Card';
 import { UnifiedTranslationModal } from '../../components/shared/UnifiedTranslationModal';
 import { useLanguage } from '../../context/LanguageContext';
@@ -178,7 +174,6 @@ export function TranslationManager() {
       {/* Modals */}
       {showEditor && (
         <UnifiedTranslationModal
-          mode="simple"
           isOpen={showEditor}
           translation={editingTranslation}
           language={selectedLanguage}

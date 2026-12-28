@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase';
 
 // Initial feature flags data
-const initialFeatureFlags = [
+const initialFeatureFlags: import('../types/database.types').FeatureFlagInsert[] = [
   {
     flag_key: 'blog_section',
     content_type: 'section',

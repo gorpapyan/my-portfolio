@@ -27,7 +27,7 @@ export interface BlogService {
   blogPosts: LocalizedBlogPost[];
   isLoading: boolean;
   error: string | null;
-  createBlogPost: (blogPost: BlogPostInsert, translations: BlogPostTranslationInsert[]) => Promise<void>;
+  createBlogPost: (blogPost: BlogPostInsert, translations?: Omit<BlogPostTranslationInsert, 'blog_post_id'>[]) => Promise<void>;
   updateBlogPost: (id: string, updates: BlogPostUpdate) => Promise<void>;
   deleteBlogPost: (id: string) => Promise<void>;
   refreshBlogPosts: () => Promise<void>;

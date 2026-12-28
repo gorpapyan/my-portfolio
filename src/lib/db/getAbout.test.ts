@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getAbout } from './getAbout';
 
-const mockFrom = vi.fn();
+const mockFrom = vi.hoisted(() => vi.fn());
 
 vi.mock('../supabase', () => ({
   supabase: {
@@ -110,6 +110,6 @@ describe('getAbout', () => {
     expect(result.philosophy).toEqual(['Quality first']);
     expect(result.toolbox).toEqual(['TypeScript']);
     expect(result.keyResults[0].summary).toBe('Reduced flakiness by 40%');
-    expect(result.languages).toEqual([{ name: 'English', level: 'C1' }]);
+    expect(result.languages).toEqual([{ name: 'English', level: 'C1', englishLevel: 'C1' }]);
   });
 });

@@ -30,11 +30,11 @@ export const supabaseConfig = {
 export const assetUrls = {
   cv: getEnvVar(
     'VITE_CV_URL',
-    'https://ocsoqppieozakfmjrrsh.supabase.co/storage/v1/object/public/documents/Gor_Papyan_CV.pdf'
+    `${supabaseConfig.url}/storage/v1/object/public/documents/Gor_Papyan_CV.pdf`
   ),
   portrait: getEnvVar(
     'VITE_PORTRAIT_URL',
-    'https://ocsoqppieozakfmjrrsh.supabase.co/storage/v1/object/public/images/portrait/portrait.png'
+    `${supabaseConfig.url}/storage/v1/object/public/images/portrait/portrait.png`
   ),
 } as const;
 
@@ -45,7 +45,7 @@ export const appMetadata = {
   name: 'Gor Papyan Portfolio',
   description: 'Quality Assurance Engineer Portfolio',
   email: 'gorpapyan2@gmail.com',
-  github: 'https://github.com/gorpapyan2',
+  github: 'https://github.com/gorpapyan',
 } as const;
 
 /**

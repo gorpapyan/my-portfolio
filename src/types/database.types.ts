@@ -3,8 +3,11 @@
 
 export interface Database {
   public: {
+    Views: Record<never, never>;
+    Functions: Record<never, never>;
     Tables: {
       translations: {
+        Relationships: [];
         Row: {
           id: string;
           key: string;
@@ -34,6 +37,7 @@ export interface Database {
         };
       };
       translation_keys: {
+        Relationships: [];
         Row: {
           id: string;
           key: string;
@@ -57,6 +61,7 @@ export interface Database {
         };
       };
       blog_posts: {
+        Relationships: [];
         Row: {
           id: string;
           title: string;
@@ -95,6 +100,7 @@ export interface Database {
         };
       };
       blog_post_translations: {
+        Relationships: [];
         Row: {
           id: string;
           blog_post_id: string;
@@ -127,6 +133,7 @@ export interface Database {
         };
       };
       projects: {
+        Relationships: [];
         Row: {
           id: string;
           title: string;
@@ -168,6 +175,7 @@ export interface Database {
         };
       };
       site_assets: {
+        Relationships: [];
         Row: {
           id: string;
           key: string;
@@ -194,6 +202,7 @@ export interface Database {
         };
       };
       contact_submissions: {
+        Relationships: [];
         Row: {
           id: string;
           from_name: string;
@@ -220,6 +229,7 @@ export interface Database {
         };
       };
       experiences: {
+        Relationships: [];
         Row: {
           id: string;
           role: string;
@@ -255,6 +265,7 @@ export interface Database {
         };
       };
       education: {
+        Relationships: [];
         Row: {
           id: string;
           degree: string;
@@ -287,6 +298,7 @@ export interface Database {
         };
       };
       technologies: {
+        Relationships: [];
         Row: {
           id: string;
           slug: string;
@@ -325,6 +337,7 @@ export interface Database {
         };
       };
       technology_details: {
+        Relationships: [];
         Row: {
           id: string;
           technology_id: string;
@@ -357,6 +370,7 @@ export interface Database {
         };
       };
         skills: {
+          Relationships: [];
           Row: {
             id: string;
             title: string;
@@ -392,6 +406,7 @@ export interface Database {
           };
         };
         education_translations: {
+          Relationships: [];
           Row: {
             id: string;
             education_id: string;
@@ -427,6 +442,7 @@ export interface Database {
           };
         };
         experience_translations: {
+          Relationships: [];
           Row: {
             id: string;
             experience_id: string;
@@ -465,6 +481,7 @@ export interface Database {
           };
         };
         skill_translations: {
+          Relationships: [];
           Row: {
             id: string;
             skill_id: string;
@@ -494,6 +511,7 @@ export interface Database {
           };
         };
         about_key_results: {
+          Relationships: [];
           Row: {
             id: string;
             order_index: number;
@@ -514,6 +532,7 @@ export interface Database {
           };
         };
         about_key_result_translations: {
+          Relationships: [];
           Row: {
             id: string;
             key_result_id: string;
@@ -540,6 +559,7 @@ export interface Database {
           };
         };
         about_languages: {
+          Relationships: [];
           Row: {
             id: string;
             order_index: number;
@@ -560,6 +580,7 @@ export interface Database {
           };
         };
         about_language_translations: {
+          Relationships: [];
           Row: {
             id: string;
             about_language_id: string;
@@ -589,6 +610,7 @@ export interface Database {
           };
         };
         about_toolbox_items: {
+          Relationships: [];
           Row: {
             id: string;
             order_index: number;
@@ -609,6 +631,7 @@ export interface Database {
           };
         };
         about_toolbox_translations: {
+          Relationships: [];
           Row: {
             id: string;
             toolbox_item_id: string;
@@ -635,6 +658,7 @@ export interface Database {
           };
         };
         about_professional_journey: {
+          Relationships: [];
           Row: {
             id: string;
             order_index: number;
@@ -655,6 +679,7 @@ export interface Database {
           };
         };
         about_professional_journey_translations: {
+          Relationships: [];
           Row: {
             id: string;
             journey_id: string;
@@ -681,6 +706,7 @@ export interface Database {
           };
         };
         about_philosophy: {
+          Relationships: [];
           Row: {
             id: string;
             order_index: number;
@@ -701,6 +727,7 @@ export interface Database {
           };
         };
         about_philosophy_translations: {
+          Relationships: [];
           Row: {
             id: string;
             philosophy_id: string;
@@ -727,6 +754,7 @@ export interface Database {
           };
         };
         feature_flags: {
+          Relationships: [];
           Row: {
             id: string;
             flag_key: string;
