@@ -1,5 +1,7 @@
 /* Public portfolio only. Keep dashboard tokens independent. */
 .portfolio {
+  --mast-row-height: 5.25rem;
+  --mast-height: calc(var(--mast-row-height) + var(--border-1));
   --bg: #0b1319;
   --bg-elevated: #101e27;
   --surface: #11212b;
@@ -21,6 +23,7 @@
 }
 .portfolio .wrap { width: min(1184px, 100% - 2 * var(--edge)); margin-inline: auto; }
 .portfolio main { min-height: 70svh; }
+.portfolio :is(main, main :focus, main :target) { scroll-margin-top: var(--mast-height); }
 .portfolio :is(h1,h2,h3,p,figure) { margin-block: 0; }
 .portfolio :is(h1,h2,h3,.role,.brand) { font-family: 'Space Grotesk','Segoe UI',sans-serif; letter-spacing: -.04em; line-height: 1.12; }
 .portfolio h1 { font-size: clamp(2.5rem, 5vw, 4.25rem); }
@@ -33,14 +36,15 @@
   outline: 2px solid rgb(var(--accent));
   outline-offset: var(--space-4);
 }
-.portfolio .mast { background: var(--bg); border-bottom: var(--border-1) solid var(--border); position: relative; z-index: 50; }
+.portfolio .mast { background: var(--bg); border-bottom: var(--border-1) solid var(--border); position: sticky; top: 0; z-index: 50; }
 .mast-inner, .brand, .mast-tools, .portfolio nav, .locale, .actions, .portfolio .action, .portfolio .text-link,
 .kicker, .section-title, .foot .wrap, .foot a, .lab-promo, .checks > div, .replay label, .note-row {
   display: flex;
   align-items: center;
   gap: var(--space-12);
 }
-.mast-inner { min-height: 5.25rem; justify-content: space-between; }
+.portfolio .skip-link { position: fixed; }
+.mast-inner { min-height: var(--mast-row-height); justify-content: space-between; }
 .portfolio .brand { font-size: 1.32rem; font-weight: 700; flex-shrink: 0; }
 .brand svg, .intro h1 span, .portfolio .role, .kicker, .portfolio .text-link, .portfolio nav .active,
 .portfolio nav a:hover, .foot a:hover, .portfolio summary:hover, .checks strong, .mast-tools .locale:hover { color: rgb(var(--accent)); }
@@ -166,11 +170,16 @@
   .resume b { display: inline; }
 }
 @media (max-width: 940px) {
-  .mast-inner { min-height: 4.5rem; }
+  .portfolio { --mast-row-height: 4.5rem; }
   .mast-tools { order: 0; }
   .menu-toggle { display: grid; place-items: center; min-width: var(--size-tap); height: var(--size-tap); }
   .portfolio nav { display: none; position: absolute; inset: 100% 0 auto; background: var(--bg-elevated); padding: var(--space-16) var(--edge); box-shadow: var(--shadow-md); }
-  .portfolio nav.is-open { display: grid; gap: 0; }
+  .portfolio nav.is-open {
+    display: grid;
+    gap: 0;
+    max-height: calc(100dvh - var(--mast-height));
+    overflow-y: auto;
+  }
   .portfolio nav a { font-size: 1rem; border-top: 1px solid var(--border); }
   .summit-inner { grid-template-columns: 1fr; gap: var(--space-24); }
   .summit { background: radial-gradient(ellipse 70% 40% at 50% 72%, #1e3e48, transparent); }
