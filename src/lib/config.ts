@@ -16,10 +16,10 @@ const getEnvVar = (key: string, fallback: string): string => {
 
 /**
  * Supabase configuration
- * Note: VITE_SUPABASE_ANON_KEY must be provided via environment variables
+ * Use a publishable key in Vite. Older deployments can still supply an anon key.
  */
 export const supabaseConfig = {
-  url: getEnvVar('VITE_SUPABASE_URL', 'https://ocsoqppieozakfmjrrsh.supabase.co'),
+  url: getEnvVar('VITE_SUPABASE_URL', 'https://zihxaesdlwaarjnaxldx.supabase.co'),
   anonKey: getEnvVar('VITE_SUPABASE_ANON_KEY', '') || getEnvVar('VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY', ''),
 } as const;
 
@@ -34,7 +34,7 @@ export const assetUrls = {
   ),
   portrait: getEnvVar(
     'VITE_PORTRAIT_URL',
-    `${supabaseConfig.url}/storage/v1/object/public/images/portrait/portrait.png`
+    (import.meta.env?.BASE_URL ?? '/my-portfolio/') + 'portrait.jpg'
   ),
 } as const;
 
