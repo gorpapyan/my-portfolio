@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const preview = process.env.PW_PREVIEW === '1';
+const browserName = process.env.PW_BROWSER === 'webkit' ? 'webkit' : 'chromium';
 const port = preview ? 4193 : 5173;
 const origin = 'http://localhost:' + port;
 
@@ -17,9 +18,10 @@ export default defineConfig({
   use: {
     baseURL: origin,
     viewport: { width: 1280, height: 720 },
-    launchOptions: {
+    browserName,
+    launchOptions: browserName === 'chromium' ? {
       executablePath: process.env.PW_CHROMIUM_PATH,
       args: ['--enable-unsafe-swiftshader'],
-    },
+    } : undefined,
   },
 });
