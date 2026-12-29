@@ -117,6 +117,7 @@
 .stack-label { color: var(--text-muted); letter-spacing: .035em; font-size: .76rem; }
 .study h3, .profile h3 { margin: var(--space-8) 0; }
 .study p, .lab-promo p, .note-row p { max-width: 68ch; }
+.portfolio .study .study-ownership { margin-block-start: var(--space-8); }
 .lab-promo, .replay { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: clamp(var(--space-24),4vw,var(--space-48)); gap: var(--space-32); }
 .lab-promo { margin-block: var(--space-32) var(--space-64); }
 .lab-promo .action { flex-shrink: 0; }

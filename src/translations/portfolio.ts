@@ -336,6 +336,28 @@ const copy: Record<string, [string, string, string]> = {
     "Потяните для поворота",
     "Պտտելու համար քաշեք",
   ],
+  'myContribution': ['My contribution', 'Мой вклад', 'Իմ ներդրումը'],
+  'offlineDemo': ['Offline evaluation', 'Офлайн-оценка', 'Անցանց գնահատում'],
+  'checkout.ownership': [
+    'I wrote the retry test and verified the number of stored orders in PostgreSQL.',
+    'Я написал тест повторного запроса и проверил число сохранённых заказов в PostgreSQL.',
+    'Գրել եմ կրկնափորձի թեստը և PostgreSQL-ում ստուգել պահպանված պատվերների քանակը։',
+  ],
+  'isolation.ownership': [
+    'I built the reservation demo and compared shared data with one slot per test.',
+    'Я создал демонстрацию бронирования и сравнил общие данные с отдельным местом для каждого теста.',
+    'Ստեղծել եմ ամրագրման օրինակը և համեմատել ընդհանուր տվյալներն առանձին տեղերով թեստերի հետ։',
+  ],
+  'events.ownership': [
+    'I wrote a test that sends three matching callbacks and checks for one stored payment effect.',
+    'Я написал тест, который отправляет три одинаковых уведомления и проверяет, что результат оплаты сохранён один раз.',
+    'Գրել եմ թեստ, որը երեք նույնական ծանուցում է ուղարկում և ստուգում, որ վճարման արդյունքը պահպանվել է մեկ անգամ։',
+  ],
+  'ai.ownership': [
+    'I separated test proposals from execution and verified that seeded defects fail at the intended assertion.',
+    'Я отделил предложения тестов от выполнения и проверил, что при внесённых дефектах тесты падают на нужной проверке.',
+    'Տարանջատել եմ թեստերի առաջարկն ու կատարումը և ստուգել, որ ներդրված սխալը հայտնաբերվում է նախատեսված ստուգման պահին։',
+  ],
   'checkout.title': [
     "Catching a duplicate checkout order",
     "Как обнаружить двойной заказ",
