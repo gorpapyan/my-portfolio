@@ -16,6 +16,7 @@ for (const [locale, heading, roleLabel, offlineLabel] of [
       return route.fulfill({ json: [] });
     });
     await page.goto('/my-portfolio/work/');
+    await page.locator('button[aria-controls="site-nav"]').click();
     await page.locator('header select').selectOption(locale);
     await expect(page.locator('html')).toHaveAttribute('lang', heading);
     const cards = page.locator('.studies .study');
@@ -23,6 +24,7 @@ for (const [locale, heading, roleLabel, offlineLabel] of [
     await expect(cards.locator('.study-ownership strong')).toHaveText(Array(4).fill(roleLabel));
     await expect(page.locator('.study-ai .stack-label')).toContainText(offlineLabel);
 
+    await page.keyboard.press('Escape');
     await page.locator('.study-checkout').click();
     await expect(page).toHaveURL(/\/work\/checkout$/);
     const figure = page.locator('figure.checkout-proof');

@@ -29,7 +29,9 @@ for (const [language, html, role, checkoutCta] of [
       await page.setViewportSize({ width, height: 850 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(base);
+      await page.locator('button[aria-controls="site-nav"]').click();
       await page.locator('header select').selectOption(language);
+      await page.keyboard.press('Escape');
       await expect(page.locator('html')).toHaveAttribute('lang', html);
       await expect(page.getByText(role, { exact: true })).toBeVisible();
       const checkLayout = async () => {
@@ -37,7 +39,7 @@ for (const [language, html, role, checkoutCta] of [
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       };
       const navigate = async (path: string) => {
-        if (width < 940) await page.locator('button[aria-controls="site-nav"]').click();
+        await page.locator('button[aria-controls="site-nav"]').click();
         await page.locator(`nav a[href="${base}${path}"]`).click();
         await expect(page.locator('main h1')).toBeVisible();
         await checkLayout();
@@ -90,6 +92,7 @@ test('the QA Lab detects a broken skip link and recovers on rerun', async ({ pag
 test('CV fallback creates a nonempty PDF', async ({ page }) => {
   await fixtures(page);
   await page.goto(base);
+  await page.locator('button[aria-controls="site-nav"]').click();
   const file = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download CV' }).click();
   const download = await file;

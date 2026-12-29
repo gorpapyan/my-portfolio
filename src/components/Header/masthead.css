@@ -1,0 +1,154 @@
+.portfolio {
+  --mast-gap: var(--space-12);
+  --mast-pill-radius: 999px;
+  --mast-row-height: 5.25rem;
+  --mast-height: calc(var(--mast-row-height) + 2 * var(--mast-gap));
+}
+
+.portfolio .mast {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding-block: var(--mast-gap);
+  pointer-events: none;
+}
+
+.mast .mast-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: min(1184px, 100% - 2 * var(--mast-gap));
+  min-height: var(--mast-row-height);
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--mast-pill-radius);
+  background: var(--bg);
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .mast .mast-inner {
+    background: color-mix(in srgb, var(--bg) 89%, transparent);
+    backdrop-filter: blur(16px);
+  }
+}
+
+.mast .brand, .mast-tools, .mast-utilities, .mast .locale {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.mast .brand {
+  min-width: 0;
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  font-size: clamp(1rem, 3.5vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  line-height: 1.12;
+  border-radius: var(--mast-pill-radius);
+}
+
+.mast-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--mast-pill-radius);
+  background: var(--surface-strong);
+  color: rgb(var(--accent));
+}
+
+.mast-tools { flex: none; }
+.mast .mast-cta, .mast .menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-tap);
+  min-height: var(--size-tap);
+  border-radius: var(--mast-pill-radius);
+}
+
+.mast .mast-cta {
+  min-height: 3.25rem;
+  padding-inline: clamp(var(--space-12), 2vw, var(--space-24));
+  background: rgb(var(--accent));
+  color: var(--ink);
+  font-size: var(--font-200);
+  font-weight: 700;
+  text-align: center;
+}
+
+.mast .mast-cta:hover { background: rgb(var(--accent-strong)); }
+.mast .menu-toggle:hover, .mast .menu-toggle[aria-expanded='true'] { background: var(--surface-strong); }
+.mast .menu-toggle svg { width: 1.5rem; height: 1.5rem; }
+
+.mast-nav:not([hidden]) {
+  position: absolute;
+  inset: calc(100% + var(--space-8)) 0 auto auto;
+  display: grid;
+  width: min(100%, 23rem);
+  max-height: calc(100dvh - var(--mast-height) - var(--space-8));
+  padding: var(--space-12);
+  overflow-y: auto;
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-md);
+}
+
+.mast-nav > a {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-tap);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.mast-nav > a:hover, .mast-nav > a[aria-current='page'] {
+  background: var(--surface-strong);
+  color: rgb(var(--accent));
+}
+
+.mast-utilities {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: var(--border-1) solid var(--border);
+}
+.mast-nav .resume [role='alert'] {
+  position: static;
+  width: auto;
+  padding-inline: 0;
+  background: transparent;
+}
+.mast .locale { position: relative; gap: 0; }
+.mast .locale svg { position: absolute; pointer-events: none; inset-inline-start: var(--space-8); }
+.mast .locale svg:last-child { inset-inline: auto var(--space-8); }
+.mast .locale select {
+  appearance: none;
+  min-height: var(--size-tap);
+  padding-inline: var(--space-32) var(--space-24);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mast .locale option { background: var(--surface); color: var(--text); }
+
+@media (max-width: 540px) {
+  .portfolio { --mast-gap: var(--space-8); --mast-row-height: 4rem; }
+  .mast .mast-inner { gap: var(--space-8); padding-inline: var(--space-8); }
+  .mast .brand, .mast-tools { gap: var(--space-8); }
+  .mast .mast-cta { min-height: var(--size-tap); }
+}

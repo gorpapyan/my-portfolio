@@ -30,12 +30,12 @@ for (const [language, html] of [['en', 'en'], ['am', 'hy'], ['ru', 'ru']]) {
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(base);
-      await page.locator('header select').selectOption(language);
-      await expect(page.locator('html')).toHaveAttribute('lang', html);
       const menu = page.locator('button[aria-controls="site-nav"]');
       await menu.focus();
       await menu.press('Enter');
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await page.locator('header select').selectOption(language);
+      await expect(page.locator('html')).toHaveAttribute('lang', html);
       const contact = page.locator(`#site-nav a[href="${base}contact"]`);
       await contact.focus();
       await contact.press('Enter');

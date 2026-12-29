@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/rest/v1/**', route => route.fulfill({ json: [] }));
+  await page.route('**/rest/v1/**', route => route.fulfill({
+    json: new URL(route.request().url()).pathname.endsWith('/feature_flags')
+      ? ['work_section', 'blog_section', 'language_selector'].map(flag_key => ({ flag_key, enabled: true }))
+      : [],
+  }));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/my-portfolio/');
@@ -11,8 +15,9 @@ test('mobile menu opens and closes with the keyboard and restores focus', async 
   await page.setViewportSize({ width: 390, height: 850 });
   const menu = page.getByRole('button', { name: 'Menu' });
   await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'QA Lab' })).toBeFocused();
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
   await expect(page.getByRole('navigation')).toBeHidden();
