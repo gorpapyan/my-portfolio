@@ -165,7 +165,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.goto('/my-portfolio/about/');
     const main = page.getByRole('main');
     await expect(main.getByRole('link', { name: 'See the checkout case' })).toBeVisible();
-    // Read all rectangles together; settling feature flags can remount the About shell.
+    // Read all rectangles in one frame while data and fonts are settling.
     await expect.poll(() => page.evaluate(viewport => {
       const glass = document.querySelector('.about-glass');
       const shelf = glass?.getBoundingClientRect();
@@ -184,14 +184,29 @@ for (const width of [320, 375, 768, 1024, 1440]) {
   });
 }
 
-test('the glass controls remain keyboard usable in forced colors', async ({ page }) => {
+test('glass controls retain keyboard focus as public data loads, including in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await aboutFixtures(page);
-  await page.goto('/my-portfolio/about/');
+  let releaseFlags!: () => void;
+  const flagsReady = new Promise<void>(resolve => { releaseFlags = resolve; });
+  await page.route('**/rest/v1/feature_flags?*', async route => {
+    await flagsReady;
+    await route.fallback();
+  });
+  await page.route('**/rest/v1/experiences?*', route => route.fulfill({
+    json: [{ id: 'job-1', role: 'QA Engineer', company: 'Example Studio', period: '2022', order_index: 1 }],
+  }));
+  await page.goto('/my-portfolio/about/', { waitUntil: 'domcontentloaded' });
   const glass = page.locator('.about-glass');
   const proof = glass.getByRole('link', { name: 'See the checkout case' });
-  await expect(glass).toHaveCSS('backdrop-filter', 'none');
-  await proof.focus();
+  try {
+    await expect(glass).toHaveCSS('backdrop-filter', 'none');
+    await proof.focus();
+    await expect(proof).toBeFocused();
+  } finally {
+    releaseFlags();
+  }
+  await expect(page.getByRole('heading', { name: 'QA Engineer · Example Studio' })).toBeVisible();
   await expect(proof).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(glass.getByRole('button', { name: 'Download CV' })).toBeFocused();

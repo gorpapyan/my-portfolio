@@ -1,9 +1,7 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import type { PublicFeatureFlags } from '../lib/services/usePublicFeatureFlags';
-import type { AboutLanguage } from '../lib/db/getAbout';
-import type { Experience, Education } from '../types/database.types';
 import { useAboutPageData } from '../hooks/useAboutPageData';
 import { useExperienceService } from '../lib/services/useExperienceService';
 import { useEducationService } from '../lib/services/useEducationService';
@@ -21,8 +19,11 @@ const toolboxGroups = [
 
 export function AboutPage() {
   const { isLoading, error, isFeatureEnabled } = useOutletContext<PublicFeatureFlags>();
+  const { language, t } = useLanguage();
+  const copy = getAboutCopy(language);
   const hasCheckoutCase = isFeatureEnabled('work_section');
   const usePublishedContent = !isLoading && !error;
+  const { languages, portraitUrl } = useAboutPageData(usePublishedContent);
   const pathRef = useRef<HTMLOListElement>(null);
   const drewPath = useRef(false);
 
@@ -41,36 +42,8 @@ export function AboutPage() {
     }, { rootMargin: '-96px 0px -10% 0px', threshold: 0.15 });
     observer.observe(path);
     return () => observer.disconnect();
-  }, [isLoading, usePublishedContent]);
+  }, [isLoading]);
 
-  const shell = { hasCheckoutCase, pathRef };
-  return usePublishedContent ? <PublishedProfile {...shell} /> : <Profile {...shell} />;
-}
-
-type ProfileShell = {
-  hasCheckoutCase: boolean;
-  pathRef: RefObject<HTMLOListElement>;
-};
-
-function PublishedProfile(shell: ProfileShell) {
-  const { languages, portraitUrl } = useAboutPageData();
-  const { experiences } = useExperienceService();
-  const { education } = useEducationService();
-  return <Profile {...shell} {...{ languages, portraitUrl, experiences, education }} />;
-}
-
-type ProfileProps = ProfileShell & {
-  languages?: AboutLanguage[];
-  portraitUrl?: string | null;
-  experiences?: Experience[];
-  education?: Education[];
-};
-
-function Profile({
-  languages = [], portraitUrl, experiences = [], education = [], hasCheckoutCase, pathRef,
-}: ProfileProps) {
-  const { language, t } = useLanguage();
-  const copy = getAboutCopy(language);
   const portrait = import.meta.env.BASE_URL + 'portrait.jpg';
 
   return (
@@ -98,16 +71,7 @@ function Profile({
       <section id="experience" className="about-section" aria-labelledby="about-experience-title">
         <h2 id="about-experience-title">{t('about.experience.title')}</h2>
         <div className="about-experience-body">
-          {experiences.length ? (
-            <ul className="about-roles" role="list">
-              {experiences.map(job => (
-                <li key={job.id}>
-                  <h3>{job.role} · {job.company}</h3>
-                  <p className="stack-label">{job.period}</p>
-                </li>
-              ))}
-            </ul>
-          ) : <h3>{t('portfolio.job')}</h3>}
+          {usePublishedContent ? <PublishedRoles fallback={t('portfolio.job')} /> : <h3>{t('portfolio.job')}</h3>}
           <ul className="about-contributions">
             {copy.contributions.map(([title, detail]) => (
               <li key={title}><strong>{title}</strong><p>{detail}</p></li>
@@ -150,13 +114,7 @@ function Profile({
       <div className="about-credentials">
         <section id="education" aria-labelledby="about-education-title">
           <h2 id="about-education-title">{t('about.education.title')}</h2>
-          {education.length ? education.map(item => (
-            <article key={item.id}>
-              <h3>{item.degree}</h3>
-              <p>{item.school}</p>
-              {item.year && <p>{item.year}</p>}
-            </article>
-          )) : <p>{t('portfolio.school')}</p>}
+          {usePublishedContent ? <PublishedEducation fallback={t('portfolio.school')} /> : <p>{t('portfolio.school')}</p>}
         </section>
         <section id="languages" aria-labelledby="about-languages-title">
           <h2 id="about-languages-title">{t('about.languages.title')}</h2>
@@ -176,4 +134,31 @@ function Profile({
       </section>
     </div>
   );
+}
+
+function PublishedRoles({ fallback }: { fallback: string }) {
+  const { experiences } = useExperienceService();
+  if (!experiences.length) return <h3>{fallback}</h3>;
+  return (
+    <ul className="about-roles" role="list">
+      {experiences.map(job => (
+        <li key={job.id}>
+          <h3>{job.role} · {job.company}</h3>
+          <p className="stack-label">{job.period}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PublishedEducation({ fallback }: { fallback: string }) {
+  const { education } = useEducationService();
+  if (!education.length) return <p>{fallback}</p>;
+  return education.map(item => (
+    <article key={item.id}>
+      <h3>{item.degree}</h3>
+      <p>{item.school}</p>
+      {item.year && <p>{item.year}</p>}
+    </article>
+  ));
 }
