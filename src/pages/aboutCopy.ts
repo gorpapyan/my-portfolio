@@ -3,55 +3,72 @@ import type { Language } from '../context/LanguageContext';
 const copy = {
   en: {
     location: 'Kapan, Armenia',
-    story: 'I work in quality engineering, where I look past a green test to ask what it actually proves.',
-    focus: 'My current focus is reliable test automation and evaluating where AI can help without replacing engineering judgment.',
+    approach: 'I build web and API test automation and verify what happens when critical flows fail.',
+    home: 'I was born and raised in Kapan, Armenia, with Mount Khustup in view.',
+    checkout: 'See the checkout case',
+    checkoutEvidence: 'Read the checkout verification',
+    labEvidence: 'Explore the QA Engineering Lab',
     path: 'How I got here',
     stages: [
-      ['A foundation in testing', 'Manual web and mobile testing taught me to ask how a feature can fail before deciding what to automate.'],
-      ['Automation across layers', 'I moved into Playwright and Python automation, testing browser journeys, APIs and integrations at the layer that gives the clearest evidence.'],
-      ['Quality as an engineering practice', 'Now I focus on making test evidence reliable in CI and exploring how to review and evaluate AI-assisted QA.'],
+      ['Find the risk', 'Manual web and mobile testing taught me to ask how a feature can fail before deciding what to automate.'],
+      ['Verify the real outcome', 'In a checkout simulation, retry responses returned the same order ID. A separate database check exposed two stored orders.'],
+      ['Check the test itself', 'In the Lab, I check that a test passes on the healthy version and fails for the intended reason when a known defect is introduced.'],
     ],
+    ownership: 'Isolating data in parallel API tests',
+    commercial: 'On a commercial API test suite, I investigated failures caused by parallel runs sharing test data and worked on isolating that data between runs.',
     tools: 'What I work with',
     groups: ['Web automation', 'API and integrations', 'Mobile testing', 'Verification and delivery'],
     ctaTitle: 'Let’s talk quality engineering',
-    ctaText: 'If your team is making a complex product easier to test and safer to ship, I’d like to hear what you’re working on.',
+    ctaText: 'I’m open to QA Automation Engineer and SDET roles, especially where web and API reliability matter.',
     ctaLabel: 'Get in touch',
   },
   am: {
     location: 'Կապան, Հայաստան',
-    story: 'Զբաղվում եմ որակի ապահովմամբ և հաջողված թեստ տեսնելիս հարցնում եմ՝ իրականում ի՞նչ է այն ապացուցում։',
-    focus: 'Այժմ կենտրոնացած եմ հուսալի թեստային ավտոմատացման վրա և ուսումնասիրում եմ, թե որտեղ կարող է ԱԲ-ն օգնել՝ առանց մասնագիտական դատողությունը փոխարինելու։',
+    approach: 'Ավտոմատացնում եմ վեբ և API թեստերը և ստուգում, թե ինչ է տեղի ունենում, երբ կարևոր սցենարները խափանվում են։',
+    home: 'Ծնվել ու մեծացել եմ Կապանում՝ Խուստուփ լեռան տեսարանով։',
+    checkout: 'Դիտել պատվերի կրկնափորձի օրինակը',
+    checkoutEvidence: 'Տեսնել՝ ինչպես եմ ստուգել կրկնափորձը',
+    labEvidence: 'Դիտել որակի ինժեներական լաբորատորիան',
     path: 'Իմ մասնագիտական ուղին',
     stages: [
-      ['Թեստավորման հիմքերը', 'Վեբ և բջջային հավելվածների ձեռքով թեստավորումն ինձ սովորեցրեց նախ հասկանալ, թե ինչ կարող է սխալ լինել, հետո որոշել՝ ինչ ավտոմատացնել։'],
-      ['Ավտոմատացում տարբեր մակարդակներում', 'Playwright-ով և Python-ով սկսեցի ավտոմատացնել վեբ սցենարների, API-ների և ինտեգրացիաների թեստերը՝ ընտրելով այն մակարդակը, որն ամենահստակ ապացույցն է տալիս։'],
-      ['Որակը որպես ինժեներական աշխատանք', 'Այժմ կենտրոնացած եմ CI-ում թեստերի արդյունքների հուսալիության և ԱԲ-ի օգնությամբ կատարված QA աշխատանքի գնահատման վրա։'],
+      ['Բացահայտել ռիսկը', 'Վեբ և բջջային հավելվածների ձեռքով թեստավորումն ինձ սովորեցրեց նախ հասկանալ, թե ինչ կարող է սխալ լինել, հետո որոշել՝ ինչ ավտոմատացնել։'],
+      ['Ստուգել իրական արդյունքը', 'Պատվերի սիմուլյացիայում կրկնափորձերը վերադարձնում էին պատվերի նույն ID-ն։ Տվյալների բազայի անկախ ստուգումը ցույց տվեց, որ երկու պատվեր էր գրանցվել։'],
+      ['Ստուգել հենց թեստը', 'Լաբորատորիայում ստուգում եմ, որ թեստն անցնի ճիշտ աշխատող տարբերակում և ձախողվի սպասված պատճառով, երբ դիտավորյալ սխալ ենք ներմուծում։'],
     ],
+    ownership: 'Զուգահեռ API թեստերի տվյալների մեկուսացում',
+    commercial: 'Աշխատանքային API թեստերում ուսումնասիրել եմ զուգահեռ գործարկումների խափանումները, որոնք առաջանում էին ընդհանուր թեստային տվյալների պատճառով, և աշխատել եմ տվյալները գործարկումների միջև մեկուսացնելու վրա։',
     tools: 'Իմ գործիքները',
     groups: ['Վեբ ավտոմատացում', 'API և ինտեգրացիաներ', 'Բջջային թեստավորում', 'Ստուգում և թողարկում'],
     ctaTitle: 'Խոսենք որակի ապահովման մասին',
-    ctaText: 'Եթե ձեր թիմն աշխատում է բարդ արտադրանքն ավելի հեշտ թեստավորելու և հուսալի թողարկելու վրա, կուզեի ծանոթանալ ձեր աշխատանքին։',
+    ctaText: 'Բաց եմ QA Automation Engineer և SDET դերերի համար, հատկապես այն թիմերում, որտեղ կարևոր է վեբ համակարգերի և API-ների հուսալիությունը։',
     ctaLabel: 'Կապ հաստատել',
   },
   ru: {
     location: 'Капан, Армения',
-    story: 'Я занимаюсь качеством ПО и за каждым зелёным тестом стараюсь увидеть, что он на самом деле доказывает.',
-    focus: 'Сейчас я сосредоточен на надёжной автоматизации тестирования и изучаю, где ИИ может помочь, не заменяя инженерное суждение.',
+    approach: 'Автоматизирую тестирование веб-приложений и API и проверяю, что происходит при сбоях в критических сценариях.',
+    home: 'Я родился и вырос в Капане, Армения, с видом на гору Хуступ.',
+    checkout: 'Посмотреть кейс о повторе заказа',
+    checkoutEvidence: 'Читать разбор проверки заказа',
+    labEvidence: 'Открыть лабораторию Quality Engineering',
     path: 'Мой профессиональный путь',
     stages: [
-      ['Основы тестирования', 'Ручное тестирование веб- и мобильных приложений научило меня сначала понимать, где функция может дать сбой, а потом решать, что автоматизировать.'],
-      ['Автоматизация на разных уровнях', 'Я перешёл к автоматизации на Playwright и Python: проверяю пользовательские сценарии, API и интеграции там, где результат можно подтвердить точнее всего.'],
-      ['Качество как инженерная практика', 'Сегодня я работаю над надёжностью результатов тестов в CI и изучаю, как проверять и оценивать работу QA с помощью ИИ.'],
+      ['Найти риск', 'Ручное тестирование веб- и мобильных приложений научило меня сначала понимать, где функция может дать сбой, а потом решать, что автоматизировать.'],
+      ['Проверить реальный результат', 'В симуляции оформления заказа повторные запросы возвращали один и тот же ID. Независимая проверка БД показала, что сохранилось два заказа.'],
+      ['Проверить сам тест', 'В лаборатории я проверяю, что тест проходит на исправной версии и падает по ожидаемой причине после внесения известного дефекта.'],
     ],
+    ownership: 'Изоляция данных в параллельных API-тестах',
+    commercial: 'В коммерческом наборе API-тестов я разбирал сбои, вызванные общими тестовыми данными при параллельных запусках, и работал над изоляцией данных между запусками.',
     tools: 'Мои инструменты',
     groups: ['Веб-автоматизация', 'API и интеграции', 'Мобильное тестирование', 'Проверки и поставка'],
     ctaTitle: 'Давайте поговорим о качестве',
-    ctaText: 'Если ваша команда хочет упростить тестирование сложного продукта и увереннее выпускать обновления, мне интересно узнать о вашей работе.',
+    ctaText: 'Открыт к ролям QA Automation Engineer и SDET, особенно в командах, где важна надёжность веб-приложений и API.',
     ctaLabel: 'Связаться',
   },
 } satisfies Record<Language, {
-  location: string; story: string; focus: string; path: string;
-  stages: [string, string][];
+  location: string; approach: string; home: string; path: string;
+  checkout: string; checkoutEvidence: string; labEvidence: string;
+  stages: [[string, string], [string, string], [string, string]];
+  ownership: string; commercial: string;
   tools: string; groups: [string, string, string, string];
   ctaTitle: string; ctaText: string; ctaLabel: string;
 }>;

@@ -71,3 +71,78 @@ test('About story, path, toolbox and contact link stay usable on a narrow locali
   await contact.click();
   await expect(page).toHaveURL(/\/contact\/?$/);
 });
+
+async function aboutFixtures(page: import('@playwright/test').Page, showWork = true) {
+  await page.route('**/rest/v1/**', route => route.fulfill({
+    json: new URL(route.request().url()).pathname.endsWith('/feature_flags')
+      ? [{ flag_key: 'work_section', enabled: showWork }, { flag_key: 'language_selector', enabled: true }]
+      : [],
+  }));
+  await page.route('https://api.github.com/**', route => route.fulfill({ json: { workflow_runs: [] } }));
+}
+
+test('the role, checkout proof and CV are visible in the first mobile screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await aboutFixtures(page);
+  await page.goto('/my-portfolio/about/');
+  const main = page.getByRole('main');
+  const hero = main.locator('.about-story');
+  await expect(hero.getByText('QA Automation Engineer', { exact: true })).toBeInViewport();
+  const demo = hero.getByRole('link', { name: 'See the checkout case' });
+  await expect(demo).toBeInViewport();
+  await expect(hero.getByRole('button', { name: 'Download CV' })).toBeInViewport();
+  await expect(main.locator('.about-path')).toContainText('checkout simulation');
+  await expect(main.locator('.about-ownership')).toContainText('commercial API test suite');
+  await demo.click();
+  await expect(page).toHaveURL(/\/work\/checkout\/?$/);
+});
+
+test('the public Lab replaces checkout proof when the Work section is disabled', async ({ page }) => {
+  await aboutFixtures(page, false);
+  await page.goto('/my-portfolio/about/');
+  const main = page.getByRole('main');
+  const proof = main.locator('.about-story-actions').getByRole('link');
+  await expect(proof).toHaveAttribute('href', '/my-portfolio/lab');
+  await expect(main.locator('a[href$="/work/checkout"]')).toHaveCount(0);
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`career content stays readable with motion ${reducedMotion}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion });
+    await aboutFixtures(page);
+    await page.goto('/my-portfolio/about/');
+    const path = page.locator('.about-path');
+    await expect(path.getByRole('heading')).toHaveCount(3);
+    await expect(path.getByRole('heading').first()).toBeVisible();
+    await expect(path).not.toHaveAttribute('data-drawn', 'true');
+    await path.getByRole('heading').first().scrollIntoViewIfNeeded();
+
+    const style = () => path.evaluate(el => getComputedStyle(el, '::after').animationName);
+    if (reducedMotion === 'reduce') {
+      await expect.poll(style).toBe('none');
+      await expect(path).not.toHaveAttribute('data-drawn', 'true');
+    } else {
+      await expect(path).toHaveAttribute('data-drawn', 'true');
+      await expect.poll(style).toBe('about-draw-path');
+      const timing = () => path.evaluate(el => el.getAnimations({ subtree: true })[0]?.currentTime);
+      await expect.poll(timing).toBeCloseTo(320, 0);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await path.getByRole('heading').first().scrollIntoViewIfNeeded();
+      await expect.poll(timing).toBeCloseTo(320, 0);
+    }
+    await expect(path.getByRole('link', { name: 'Explore the QA Engineering Lab' })).toBeVisible();
+  });
+}
+
+test('career proof is available when scroll observation is unsupported', async ({ page }) => {
+  await page.addInitScript(() => { Reflect.deleteProperty(window, 'IntersectionObserver'); });
+  await aboutFixtures(page);
+  await page.goto('/my-portfolio/about/');
+  const path = page.locator('.about-path');
+  await path.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await expect(path.getByRole('heading')).toHaveCount(3);
+  await expect(path).not.toHaveAttribute('data-drawn', 'true');
+  await path.getByRole('link', { name: 'Explore the QA Engineering Lab' }).press('Enter');
+  await expect(page).toHaveURL(/\/lab\/?$/);
+});
