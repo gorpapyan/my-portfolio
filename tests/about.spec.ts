@@ -116,7 +116,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect(path.getByRole('heading')).toHaveCount(3);
     await expect(path.getByRole('heading').first()).toBeVisible();
     await expect(path).not.toHaveAttribute('data-drawn', 'true');
-    await path.getByRole('heading').first().scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.querySelector('.about-path h3')?.scrollIntoView({ block: 'center' }));
 
     const style = () => path.evaluate(el => getComputedStyle(el, '::after').animationName);
     if (reducedMotion === 'reduce') {
@@ -130,7 +130,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         ?.currentTime ?? -1));
       await expect.poll(timing).toBeCloseTo(320, 0);
       await page.evaluate(() => window.scrollTo(0, 0));
-      await path.getByRole('heading').first().scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.querySelector('.about-path h3')?.scrollIntoView({ block: 'center' }));
       await expect.poll(timing).toBeCloseTo(320, 0);
     }
     await expect(path.getByRole('link', { name: 'Explore the QA Engineering Lab' })).toBeVisible();
