@@ -104,7 +104,7 @@ async function loadTextSection(
     .filter((value): value is string => Boolean(value));
 }
 
-async function loadLanguageSection(language: Language): Promise<AboutLanguage[]> {
+export async function getAboutLanguages(language: Language): Promise<AboutLanguage[]> {
   const [baseRows, translations, fallbackTranslations] = await Promise.all([
     fetchBase('about_languages'),
     fetchTranslations('about_language_translations', language),
@@ -147,7 +147,7 @@ export async function getAbout(language: Language = DEFAULT_LANG): Promise<About
     loadTextSection('about_philosophy', 'about_philosophy_translations', 'philosophy_id', 'text', language),
     loadTextSection('about_toolbox_items', 'about_toolbox_translations', 'toolbox_item_id', 'label', language),
     loadTextSection('about_key_results', 'about_key_result_translations', 'key_result_id', 'summary', language),
-    loadLanguageSection(language),
+    getAboutLanguages(language),
   ]);
 
   const data: AboutContent = {

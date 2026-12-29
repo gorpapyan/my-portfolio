@@ -1,58 +1,45 @@
 import { test, expect } from '@playwright/test';
 
-test('About page renders DB-driven content', async ({ page }) => {
-  await page.route('**/rest/v1/*', async route => {
-    const url = route.request().url();
-    const respond = async (body: unknown) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(body),
-      });
-    };
-
-    if (new URL(url).pathname.endsWith('/about_professional_journey')) {
-      return respond([{ id: 'j1', order_index: 1 }]);
+test('keeps published credentials and shows one curated version of the work', async ({ page }) => {
+  await aboutFixtures(page);
+  const staleSections: string[] = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (/\/rest\/v1\/(about_(professional_journey|toolbox|key_results|philosophy)|skills)/.test(path)) {
+      staleSections.push(path);
     }
-    if (url.includes('/about_professional_journey_translations')) {
-      return respond([{ journey_id: 'j1', language: 'en', text: 'Shipped platforms' }]);
-    }
-    if (new URL(url).pathname.endsWith('/about_philosophy')) {
-      return respond([{ id: 'p1', order_index: 1 }]);
-    }
-    if (url.includes('/about_philosophy_translations')) {
-      return respond([{ philosophy_id: 'p1', language: 'en', text: 'Quality first' }]);
-    }
-    if (url.includes('/about_toolbox_items')) {
-      return respond([{ id: 't1', order_index: 1 }]);
-    }
-    if (url.includes('/about_toolbox_translations')) {
-      return respond([{ toolbox_item_id: 't1', language: 'en', label: 'TypeScript' }]);
-    }
-    if (url.includes('/about_key_results')) {
-      return respond([{ id: 'k1', order_index: 1 }]);
-    }
-    if (url.includes('/about_key_result_translations')) {
-      return respond([{ key_result_id: 'k1', language: 'en', summary: 'Reduced flakiness by 40%' }]);
-    }
-    if (url.includes('/about_languages')) {
-      return respond([{ id: 'l1', order_index: 1 }]);
-    }
-    if (url.includes('/about_language_translations')) {
-      return respond([{ about_language_id: 'l1', language: 'en', name: 'English', level: 'C1' }]);
-    }
-
-    return respond([]);
   });
-
-  await page.goto('/my-portfolio/about');
-
-  const keyResultsSection = page.locator('#key-results');
-  await keyResultsSection.scrollIntoViewIfNeeded();
-
-  await expect(page.getByText('Reduced flakiness by 40%')).toBeVisible();
-  await expect(page.getByText('Shipped platforms')).toBeVisible();
-  await expect(page.getByText('TypeScript', { exact: true })).toBeVisible();
+  await page.route('**/rest/v1/experiences?*', route => route.fulfill({
+    json: [{
+      id: 'job-1', role: 'QA Engineer', company: 'Example Studio',
+      period: '2022 – Present', description: 'Duplicated legacy summary',
+      achievements: ['Unverified result: 35%'], order_index: 1,
+    }],
+  }));
+  await page.route('**/rest/v1/education?*', route => route.fulfill({
+    json: [{ id: 'degree-1', degree: 'Information Technology', school: 'Example University',
+      year: '2024', description: 'Graduated May 2024', order_index: 1 }],
+  }));
+  await page.route('**/rest/v1/about_languages?*', route => route.fulfill({
+    json: [{ id: 'language-1', order_index: 1 }],
+  }));
+  await page.route('**/rest/v1/about_language_translations?*', route => route.fulfill({
+    json: [{ about_language_id: 'language-1', language: 'en', name: 'English', level: 'B2' }],
+  }));
+  await page.goto('/my-portfolio/about/');
+  const experience = page.getByRole('region', { name: 'Experience' });
+  await expect(experience.getByRole('heading', { name: 'QA Engineer · Example Studio' })).toBeVisible();
+  await expect(experience).toContainText('2022 – Present');
+  await expect(experience.locator('.about-contributions > li')).toHaveCount(3);
+  await expect(experience).not.toContainText('Duplicated legacy summary');
+  await expect(experience).not.toContainText('35%');
+  const education = page.getByRole('region', { name: 'Education' });
+  await expect(education.getByText('Example University')).toBeVisible();
+  await expect(education.getByText('2024', { exact: true })).toBeVisible();
+  await expect(education).not.toContainText('2024 Graduated');
+  await expect(page.getByRole('region', { name: 'Languages' }).getByText('B2', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Key Results' })).toHaveCount(0);
+  expect(staleSections).toEqual([]);
 });
 
 test('About story, path, toolbox and contact link stay usable on a narrow localized page', async ({ page }) => {
@@ -62,10 +49,10 @@ test('About story, path, toolbox and contact link stay usable on a narrow locali
   await page.goto('/my-portfolio/about');
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Իմ մասնագիտական ուղին' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ինչպես եմ թեստավորում' })).toBeVisible();
   await expect(page.locator('.about-path > li')).toHaveCount(3);
   await expect(page.locator('.about-toolbox > li')).toHaveCount(4);
-  const contact = page.getByRole('link', { name: 'Կապ հաստատել', exact: true });
+  const contact = page.getByRole('link', { name: 'Կապ հաստատել QA դերի համար', exact: true });
   await expect(contact).toHaveAttribute('href', /\/contact\/?$/);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await contact.click();
@@ -133,7 +120,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       await page.evaluate(() => document.querySelector('.about-path h3')?.scrollIntoView({ block: 'center' }));
       await expect.poll(timing).toBeCloseTo(320, 0);
     }
-    await expect(path.getByRole('link', { name: 'Explore the QA Engineering Lab' })).toBeVisible();
+    await expect(path.getByRole('link', { name: 'Try the checkout replay in the Lab' })).toBeVisible();
   });
 }
 
@@ -145,7 +132,7 @@ test('career proof is available when scroll observation is unsupported', async (
   await path.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await expect(path.getByRole('heading')).toHaveCount(3);
   await expect(path).not.toHaveAttribute('data-drawn', 'true');
-  await path.getByRole('link', { name: 'Explore the QA Engineering Lab' }).press('Enter');
+  await path.getByRole('link', { name: 'Try the checkout replay in the Lab' }).press('Enter');
   await expect(page).toHaveURL(/\/lab\/?$/);
 });
 
@@ -162,10 +149,50 @@ test('a timeline already in view draws after the CMS flags settle', async ({ pag
   await page.goto('/my-portfolio/about/', { waitUntil: 'domcontentloaded' });
   const heading = page.locator('.about-path h3').first();
   try {
+    await heading.scrollIntoViewIfNeeded();
     await expect(heading).toBeInViewport();
     await expect(page.locator('.about-path')).not.toHaveAttribute('data-drawn', 'true');
   } finally {
     releaseFlags();
   }
   await expect(page.locator('.about-path')).toHaveAttribute('data-drawn', 'true');
+});
+
+for (const width of [320, 375, 768, 1024, 1440]) {
+  test(`about panels and controls fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await aboutFixtures(page);
+    await page.goto('/my-portfolio/about/');
+    const main = page.getByRole('main');
+    await expect(main.getByRole('link', { name: 'See the checkout case' })).toBeVisible();
+    const glass = main.locator('.about-glass');
+    const box = await glass.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+    const proofBox = await glass.getByRole('link').boundingBox();
+    const cvBox = await glass.getByRole('button').boundingBox();
+    expect(proofBox!.height).toBeGreaterThanOrEqual(44);
+    expect(cvBox!.height).toBeGreaterThanOrEqual(44);
+    expect(cvBox!.x).toBeGreaterThan(proofBox!.x);
+    expect(Math.abs(cvBox!.y + cvBox!.height / 2 - proofBox!.y - proofBox!.height / 2)).toBeLessThan(1);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(main.getByRole('heading', { level: 2 })).toHaveText([
+      'Experience', 'How I test', 'What I work with', 'Education', 'Languages', 'Let’s talk quality engineering',
+    ]);
+  });
+}
+
+test('the glass controls remain keyboard usable in forced colors', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await aboutFixtures(page);
+  await page.goto('/my-portfolio/about/');
+  const glass = page.locator('.about-glass');
+  const proof = glass.getByRole('link', { name: 'See the checkout case' });
+  await expect(glass).toHaveCSS('backdrop-filter', 'none');
+  await proof.focus();
+  await expect(proof).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(glass.getByRole('button', { name: 'Download CV' })).toBeFocused();
+  await proof.press('Enter');
+  await expect(page).toHaveURL(/\/work\/checkout\/?$/);
 });

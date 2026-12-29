@@ -163,3 +163,119 @@
 @media (max-width: 420px) {
   .about-toolbox { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Glass belongs to the hero's controls, not the reading surfaces. */
+.about-story-copy { position: relative; isolation: isolate; }
+.about-story-copy::before {
+  content: "";
+  position: absolute;
+  inset: 25% 12% -22% -12%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgb(46 137 124 / .21), transparent 68%);
+}
+.portfolio .about-glass {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: fit-content;
+  max-width: 100%;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border: var(--border-1) solid #50676b;
+  border-radius: var(--radius-lg);
+  background: var(--about-surface);
+}
+.portfolio .about-glass .action {
+  min-height: var(--size-tap);
+  border-radius: var(--radius-md);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .portfolio .about-glass {
+    background: linear-gradient(160deg, rgb(42 85 88 / .62), rgb(16 31 41 / .86) 65%);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+    box-shadow: inset 0 1px 0 rgb(218 250 245 / .27), 0 12px 24px rgb(0 0 0 / .26);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .portfolio .about-glass {
+    background: var(--about-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .about-story-copy::before { display: none; }
+}
+@media (forced-colors: active) {
+  .portfolio .about-glass {
+    background: Canvas;
+    border-color: ButtonText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio .about-story-actions .action { transition: none; }
+}
+
+.about-experience-body {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-24);
+}
+.about-experience-body h3 { margin: 0; }
+.about-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-12);
+}
+.about-roles .stack-label { margin-top: var(--space-8); }
+.about-contributions {
+  list-style: disc;
+  display: grid;
+  gap: var(--space-12);
+  padding-inline-start: var(--space-24);
+}
+.about-contributions li::marker { color: var(--about-trail); }
+.about-page .about-ownership {
+  margin: 0;
+  padding: var(--space-24);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--about-surface);
+}
+.about-page .about-ownership .kicker { color: var(--about-trail); margin-bottom: var(--space-8); }
+.about-page .about-ownership p { margin-top: var(--space-8); }
+.about-page .about-toolbox { margin: 0; }
+.about-page .about-toolbox h3 { font-size: var(--font-500); }
+.about-toolbox .about-tool-names { margin-top: var(--space-12); font-weight: 650; color: var(--text); }
+.about-credentials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-32);
+  padding-block: var(--space-32);
+  border-bottom: var(--border-1) solid var(--border);
+}
+.about-credentials h2 { font-size: var(--font-600); margin-bottom: var(--space-16); }
+.about-credentials h3 { font-size: var(--font-400); }
+.about-credentials article + article { margin-top: var(--space-16); }
+.about-credentials dl > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  max-width: 24rem;
+}
+.about-credentials dl > div + div { margin-top: var(--space-8); }
+.about-credentials dd { color: var(--text-muted); }
+@media (max-width: 700px) {
+  .about-credentials { grid-template-columns: minmax(0, 1fr); }
+  .about-path li { padding-block: var(--space-16); gap: var(--space-16); }
+  .about-experience-body { gap: var(--space-16); }
+}
