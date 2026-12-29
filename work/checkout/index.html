@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/x-icon" href="/my-portfolio/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/my-portfolio/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/my-portfolio/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/my-portfolio/apple-touch-icon.png" />
+    <link rel="manifest" href="/my-portfolio/site.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gor Papyan | Checkout Idempotency</title>
+    <meta name="description" content="How concurrent checkout retries were tested against the API response and the independently verified PostgreSQL order count." />
+    <link rel="canonical" href="https://gorpapyan.github.io/my-portfolio/work/checkout/" />
+    <meta property="og:title" content="Gor Papyan | Checkout Idempotency" />
+    <meta property="og:description" content="How concurrent checkout retries were tested against the API response and the independently verified PostgreSQL order count." />
+    <meta property="og:url" content="https://gorpapyan.github.io/my-portfolio/work/checkout/" />
+    <meta property="og:image" content="https://gorpapyan.github.io/my-portfolio/portrait.png" />
+    <meta property="og:image:alt" content="Portrait of Gor Papyan" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#0b1319" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&family=Space+Grotesk:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+    
+    <!-- GitHub Pages SPA redirect script -->
+    <script type="text/javascript">
+      // Single Page Apps for GitHub Pages
+      // https://github.com/rafgraph/spa-github-pages
+      // This script checks if a redirect is present and restores the original URL
+      
+      (function(l) {
+        if (l.pathname === '/my-portfolio/' && l.search[1] === '/') {
+          var decoded = l.search.slice(1).split('&').map(function(s) { 
+            return s.replace(/~and~/g, '&')
+          }).join('?');
+          window.history.replaceState(null, null,
+            l.pathname.slice(0, -1) + decoded + l.hash
+          );
+        }
+      }(window.location))
+    </script>
+    <script type="module" crossorigin src="/my-portfolio/assets/index-BSrnGbsU.js"></script>
+    <link rel="stylesheet" crossorigin href="/my-portfolio/assets/index-BImpN8Mx.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
