@@ -5,6 +5,7 @@ import { useLanguage, type Language } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import type { PublicFeatureFlags } from '../../lib/services/usePublicFeatureFlags';
 import { ResumeButton } from '../ResumeButton';
+import { preloadPublicRoute } from '../../routes/publicPreloads';
 
 export function Header({ flags }: { flags: PublicFeatureFlags }) {
   const { language, setLanguage, t } = useLanguage();
@@ -58,7 +59,8 @@ export function Header({ flags }: { flags: PublicFeatureFlags }) {
         </div>
         <nav id="site-nav" className={open ? 'is-open' : ''}>
           {links.map(([to, key, enabled]) => enabled && (
-            <NavLink key={to} to={to} onClick={() => setOpen(false)}>{t(key)}</NavLink>
+            <NavLink key={to} to={to} onClick={() => setOpen(false)}
+              onPointerEnter={() => preloadPublicRoute(to)} onFocus={() => preloadPublicRoute(to)}>{t(key)}</NavLink>
           ))}
           {isAdmin && <button type="button" aria-pressed={isTranslationEditMode} aria-label={t('portfolio.edit')}
             onClick={() => setIsTranslationEditMode(!isTranslationEditMode)}><Pencil size={18} /></button>}

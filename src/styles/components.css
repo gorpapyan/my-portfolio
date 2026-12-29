@@ -309,3 +309,27 @@
 .btn:focus {
   @apply outline-none ring-2 ring-offset-2 ring-white/20;
 }
+
+.portfolio .contact-form .field {
+  border-color: var(--text-muted);
+}
+
+.contact-form .field[aria-invalid="true"] {
+  border-color: currentColor;
+  border-width: 2px;
+}
+
+.contact-form .field:focus-visible,
+.contact-form button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.contact-form__error {
+  color: var(--text);
+}
+
+.contact-form [role="status"]:empty,
+.contact-form [role="alert"]:empty {
+  margin: 0;
+}

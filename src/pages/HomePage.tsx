@@ -9,7 +9,8 @@ import { Projects } from './WorkPage';
 
 export function HomePage() {
   const { t } = useLanguage();
-  const { isFeatureEnabled: enabled, error } = useOutletContext<PublicFeatureFlags>();
+  const { isFeatureEnabled: enabled, isLoading, error } = useOutletContext<PublicFeatureFlags>();
+  const liveContentReady = !isLoading && !error;
   const work = enabled('work_section');
   const featured = work && enabled('featured_projects_section');
   const cases = enabled('case_studies_section');
@@ -25,7 +26,7 @@ export function HomePage() {
               <Link className="text-link" to="/work">{t('portfolio.all')} <ArrowRight size={17} /></Link>
             </div>
             <Studies limit={cases ? 2 : 1} />
-            {featured && !error && <Projects featured />}
+            {featured && liveContentReady && <Projects featured />}
           </section>
         )}
         <section className="lab-promo">
@@ -37,7 +38,7 @@ export function HomePage() {
           <Link className="action" to="/lab">{t('portfolio.openLab')}<ArrowRight size={17} /></Link>
         </section>
         {enabled('blog_section') && (latest || cases) && (
-          error ? <NotesPreview /> : <PublishedNotes home latest={latest} cases={cases} />
+          liveContentReady ? <PublishedNotes home latest={latest} cases={cases} /> : <NotesPreview />
         )}
       </div>
     </>

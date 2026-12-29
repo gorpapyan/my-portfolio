@@ -82,10 +82,19 @@ export function LabPage() {
     <div className="wrap page">
       <h1>{t('portfolio.lab')}</h1>
       <p className="lede">{t('portfolio.labOverview')}</p>
-      <LabDashboard />
-      <LabEvidence />
       <Replay />
       {isFeatureEnabled('work_section') && <Link className="text-link" to="/work/checkout">{t('portfolio.read')} <ArrowRight size={17} /></Link>}
+      <LabEvidence />
+      <section className="band">
+        <div className="kicker">Quality Engineering Lab</div>
+        <h2>{t('portfolio.snapshot')}</h2>
+        <p>{t('portfolio.results')}</p>
+        <div className="actions">
+          <a className="action" href={labRepo + '/actions/runs/50286265475'}>{t('portfolio.snapshotLink')} <ArrowUpRight size={17}/></a>
+          <a className="text-link" href={labRepo}>{t('portfolio.source')} <ArrowUpRight size={17} /></a>
+        </div>
+      </section>
+      <LabDashboard />
       <section className="band">
         <h2>{t('portfolio.siteTests')}</h2>
         <PageChecks key={language} />
@@ -97,15 +106,6 @@ export function LabPage() {
             <pre tabIndex={0}><code>{source}</code></pre>
           </details>
         ))}
-      </section>
-      <section className="band">
-        <div className="kicker">Quality Engineering Lab</div>
-        <h2>{t('portfolio.snapshot')}</h2>
-        <p>{t('portfolio.results')}</p>
-        <div className="actions">
-          <a className="action" href={labRepo + '/actions/runs/50286265475'}>{t('portfolio.snapshotLink')} <ArrowUpRight size={17}/></a>
-          <a className="text-link" href={labRepo}>{t('portfolio.source')} <ArrowUpRight size={17} /></a>
-        </div>
       </section>
     </div>
   );

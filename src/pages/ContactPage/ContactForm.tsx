@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Send } from 'lucide-react';
 import { Card } from '../../components/shared/Card';
 import emailjs from '@emailjs/browser';
-import { Popup } from '../../components/ui/Popup';
 import { useLanguage } from '../../context/LanguageContext';
 import { useContactService } from '../../lib/services/useContactService';
 import { contactFormSchema } from '../../lib/schemas/contactSchema';
@@ -16,8 +15,7 @@ interface FormField {
 }
 
 export function ContactForm() {
-  const [showPopup, setShowPopup] = useState(false);
-  const [popupMessage, setPopupMessage] = useState('');
+  const [feedback, setFeedback] = useState<{ kind: 'success' | 'error'; message: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { t } = useLanguage();
@@ -25,6 +23,10 @@ export function ContactForm() {
 
   // Create a ref to the form
   const formRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
 
   // Initialize EmailJS inside the component
   useEffect(() => {
@@ -41,6 +43,7 @@ export function ContactForm() {
     e.preventDefault();
     setIsSubmitting(true);
     setErrors({});
+    setFeedback(null);
 
     const formData = new FormData(e.currentTarget);
     const contactData = {
@@ -75,7 +78,7 @@ export function ContactForm() {
       }
 
       if (emailResult.text === 'OK') {
-        setPopupMessage(t('contact.successMessage'));
+        setFeedback({ kind: 'success', message: t('contact.successMessage') });
         // Reset the form using the ref
         formRef.current?.reset();
       } else {
@@ -88,12 +91,11 @@ export function ContactForm() {
       if (Object.keys(fieldErrors).length > 0) {
         // Zod validation error
         setErrors(fieldErrors);
-        setPopupMessage(t('contact.validationError'));
+        setFeedback({ kind: 'error', message: t('contact.validationError') });
       } else {
-        setPopupMessage(t('contact.errorMessage'));
+        setFeedback({ kind: 'error', message: t('contact.errorMessage') });
       }
     } finally {
-      setShowPopup(true);
       setIsSubmitting(false);
     }
   };
@@ -101,7 +103,7 @@ export function ContactForm() {
   return (
     <>
       <Card>
-        <form ref={formRef} className="stack" style={{ ['--stack-space' as string]: 'var(--space-16)' }} onSubmit={sendEmail}>
+        <form ref={formRef} className="stack contact-form" style={{ ['--stack-space' as string]: 'var(--space-16)' }} onSubmit={sendEmail} aria-busy={isSubmitting}>
           {formFields.map(({ id, label, type, isTextArea }) => (
             <div key={id}>
               <label htmlFor={id} className="form-label">
@@ -113,10 +115,10 @@ export function ContactForm() {
                   name={id}
                   rows={4}
                   required
-                  disabled={isSubmitting}
-                  className={`field ${
-                    errors[id] ? 'border-red-500' : 'border-[var(--border)]'
-                  }`}
+                  readOnly={isSubmitting}
+                  aria-invalid={errors[id] ? true : undefined}
+                  aria-describedby={errors[id] ? `${id}-error` : undefined}
+                  className="field"
                 />
               ) : (
                 <input
@@ -124,14 +126,14 @@ export function ContactForm() {
                   id={id}
                   name={id}
                   required
-                  disabled={isSubmitting}
-                  className={`field ${
-                    errors[id] ? 'border-red-500' : 'border-[var(--border)]'
-                  }`}
+                  readOnly={isSubmitting}
+                  aria-invalid={errors[id] ? true : undefined}
+                  aria-describedby={errors[id] ? `${id}-error` : undefined}
+                  className="field"
                 />
               )}
               {errors[id] && (
-                <p className="text-red-400 text-[length:var(--font-200)] mt-[var(--space-4)]">{errors[id]}</p>
+                <p id={`${id}-error`} className="contact-form__error text-[length:var(--font-200)] mt-[var(--space-4)]">{errors[id]}</p>
               )}
             </div>
           ))}
@@ -146,15 +148,12 @@ export function ContactForm() {
             <Send className="h-5 w-5" />
             {isSubmitting ? t('contact.sending') : t('contact.sendMessage')}
           </button>
+          <div role="status">{feedback?.kind === 'success' ? feedback.message : ''}</div>
+          <div role="alert" className="contact-form__error">
+            {feedback?.kind === 'error' ? feedback.message : ''}
+          </div>
         </form>
       </Card>
-
-      <Popup
-        isOpen={showPopup}
-        onClose={() => setShowPopup(false)}
-        message={popupMessage}
-      />
     </>
   );
 }
-

@@ -7,10 +7,10 @@ test('an unavailable CMS leaves case studies, notes, profile and languages usabl
     return route.fulfill({ status: 503, body: 'Service unavailable' });
   });
   await page.goto('/my-portfolio/');
-  await expect(page.getByRole('link', { name: /Quality Engineering Lab/ })).toBeVisible();
+  await expect(page.locator('main .study[href$="/work/checkout"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Engineering Notes' })).toBeVisible();
   await expect(page.locator('main')).not.toContainText('could not be loaded');
-  await page.getByRole('link', { name: 'Explore work' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page.locator('.study')).toHaveCount(4);
   await page.locator('nav a[href$="/blog"]').click();
   await expect(page.locator('details')).toHaveCount(4);
