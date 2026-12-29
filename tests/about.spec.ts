@@ -108,7 +108,7 @@ test('the public Lab replaces checkout proof when the Work section is disabled',
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`career content stays readable with motion ${reducedMotion}`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 390, height: 740 });
     await page.emulateMedia({ reducedMotion });
     await aboutFixtures(page);
     await page.goto('/my-portfolio/about/');
@@ -125,7 +125,9 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     } else {
       await expect(path).toHaveAttribute('data-drawn', 'true');
       await expect.poll(style).toBe('about-draw-path');
-      const timing = () => path.evaluate(el => el.getAnimations({ subtree: true })[0]?.currentTime);
+      const timing = () => path.evaluate(el => Number(el.getAnimations({ subtree: true })
+        .find(animation => 'animationName' in animation && animation.animationName === 'about-draw-path')
+        ?.currentTime ?? -1));
       await expect.poll(timing).toBeCloseTo(320, 0);
       await page.evaluate(() => window.scrollTo(0, 0));
       await path.getByRole('heading').first().scrollIntoViewIfNeeded();
