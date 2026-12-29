@@ -23,7 +23,7 @@ for (const [language, html, role, checkoutCta] of [
   ['am', 'hy', 'Թեստավորման ավտոմատացման ինժեներ', 'Դիտել պատվերի կրկնափորձի վերլուծությունը'],
   ['ru', 'ru', 'Инженер по автоматизации тестирования', 'Разбор повторного оформления заказа'],
 ]) {
-  for (const width of [320, 390, 1366]) {
+  for (const width of [320, 375, 768, 1024, 1440]) {
     test(`${language} at ${width}px supports the main public journeys`, async ({ page }) => {
       await fixtures(page);
       await page.setViewportSize({ width, height: 850 });

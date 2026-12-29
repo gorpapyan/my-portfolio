@@ -9,14 +9,12 @@ import { BlogPage } from '../pages/BlogPage/index';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { LoadingFallback } from '../components/LoadingFallback';
-import { loadLabPage } from './publicPreloads';
+import { loadContactRoute, loadLabRoute } from './publicPreloads';
 
 // Lazy load heavy/infrequent routes to reduce initial bundle size
 // These routes contain large dependencies (Markdown/Shiki, Three.js, admin logic)
 const BlogViewPage = lazy(() => import('../pages/BlogPage/BlogViewPage').then(m => ({ default: m.BlogViewPage })));
 const AboutPage = lazy(() => import('../pages/AboutPage').then(m => ({ default: m.AboutPage })));
-const LabPage = lazy(loadLabPage);
-const ContactPage = lazy(() => import('../pages/ContactPage/index').then(m => ({ default: m.ContactPage })));
 const AdminLoginPage = lazy(() => import('../pages/AdminLoginPage').then(m => ({ default: m.AdminLoginPage })));
 const AdminPage = lazy(() => import('../pages/AdminPage').then(m => ({ default: m.AdminPage })));
 const AdminDashboard = lazy(() => import('../pages/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
@@ -40,7 +38,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'lab',
-            element: <LabPage />,
+            lazy: loadLabRoute,
           },
           {
             path: 'work/:id',
@@ -60,7 +58,7 @@ export const router = createBrowserRouter([
           },
           {
             path: 'contact',
-            element: <ContactPage />,
+            lazy: loadContactRoute,
           },
           {
             path: '*',
