@@ -165,17 +165,19 @@ for (const width of [320, 375, 768, 1024, 1440]) {
     await page.goto('/my-portfolio/about/');
     const main = page.getByRole('main');
     await expect(main.getByRole('link', { name: 'See the checkout case' })).toBeVisible();
-    const glass = main.locator('.about-glass');
-    const box = await glass.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.x + box!.width).toBeLessThanOrEqual(width);
-    const proofBox = await glass.getByRole('link').boundingBox();
-    const cvBox = await glass.getByRole('button').boundingBox();
-    expect(proofBox!.height).toBeGreaterThanOrEqual(44);
-    expect(cvBox!.height).toBeGreaterThanOrEqual(44);
-    expect(cvBox!.x).toBeGreaterThan(proofBox!.x);
-    expect(Math.abs(cvBox!.y + cvBox!.height / 2 - proofBox!.y - proofBox!.height / 2)).toBeLessThan(1);
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    // Read all rectangles together; settling feature flags can remount the About shell.
+    await expect.poll(() => page.evaluate(viewport => {
+      const glass = document.querySelector('.about-glass');
+      const shelf = glass?.getBoundingClientRect();
+      const proof = glass?.querySelector('a')?.getBoundingClientRect();
+      const cv = glass?.querySelector('button')?.getBoundingClientRect();
+      if (!shelf || !proof || !cv) return null;
+      return {
+        fits: shelf.left >= 0 && shelf.right <= viewport && document.documentElement.scrollWidth <= viewport,
+        targets: proof.height >= 44 && cv.height >= 44,
+        sameRow: cv.left >= proof.right && Math.abs(cv.y + cv.height / 2 - proof.y - proof.height / 2) < 1,
+      };
+    }, width)).toEqual({ fits: true, targets: true, sameRow: true });
     await expect(main.getByRole('heading', { level: 2 })).toHaveText([
       'Experience', 'How I test', 'What I work with', 'Education', 'Languages', 'Let’s talk quality engineering',
     ]);
