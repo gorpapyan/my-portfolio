@@ -18,6 +18,7 @@ test('first paint exposes the bundled recruiter links before public configuratio
   const work = page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true });
   const lab = page.getByRole('navigation').getByRole('link', { name: 'QA Lab', exact: true });
   try {
+    await page.locator('button[aria-controls="site-nav"]').click();
     await expect(work).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Language' })).toBeVisible();
   } finally {

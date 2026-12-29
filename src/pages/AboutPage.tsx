@@ -1,4 +1,4 @@
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import type { PublicFeatureFlags } from '../lib/services/usePublicFeatureFlags';
 import type { AboutContent } from '../lib/db/getAbout';
@@ -9,6 +9,16 @@ import { useEducationService } from '../lib/services/useEducationService';
 import { useSkillService } from '../lib/services/useSkillService';
 import { ResumeButton } from '../components/ResumeButton';
 import { MarkdownRenderer } from '../components/markdown/MarkdownRenderer';
+
+import { getAboutCopy } from './aboutCopy';
+import '../styles/about-page.css';
+
+const toolboxGroups = [
+  ['Playwright', 'TypeScript'],
+  ['Python / pytest', 'Postman', 'Kafka'],
+  ['Swift / XCUITest'],
+  ['SQL / PostgreSQL', 'CI/CD'],
+] as const;
 
 export function AboutPage() {
   const { isLoading, error } = useOutletContext<PublicFeatureFlags>();
@@ -36,22 +46,42 @@ function Profile({
   info = { professionalJourney: [], keyResults: [], philosophy: [], toolbox: [], languages: [] },
   portraitUrl, experiences = [], education = [], skills = [], isLoading = false,
 }: ProfileProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const copy = getAboutCopy(language);
   const portrait = import.meta.env.BASE_URL + 'portrait.jpg';
 
   return (
-    <div className="wrap page profile">
-      <section id="about" className="bio">
-        <img src={portraitUrl || portrait} alt={t('portfolio.name')} width={240} height={272}
-          onError={e => { if (!e.currentTarget.src.endsWith(portrait)) e.currentTarget.src = portrait; }} />
-        <div>
+    <div className="wrap page about-page">
+      <section id="about" className="about-story" aria-labelledby="about-title">
+        <div className="about-story-copy">
           <div className="kicker">{t('nav.about')}</div>
-          <h1>{t('portfolio.name')}</h1>
+          <h1 id="about-title">{t('portfolio.name')}</h1>
           <p className="lede">{t('portfolio.bio')}</p>
+          <p>{copy.story}</p>
+          <p>{copy.focus}</p>
           <ResumeButton />
         </div>
+        <figure className="about-portrait">
+          <img src={portraitUrl || portrait} alt={t('portfolio.name')} width={240} height={272}
+            onError={e => { if (!e.currentTarget.src.endsWith(portrait)) e.currentTarget.src = portrait; }} />
+          <figcaption>{copy.location}</figcaption>
+        </figure>
       </section>
-      <section id="experience">
+      <section className="about-section" aria-labelledby="about-path-title">
+        <h2 id="about-path-title">{copy.path}</h2>
+        <ol className="about-path" role="list">
+          {copy.stages.map(([title, detail], index) => (
+            <li key={title}>
+              <span className="about-path-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section id="experience" className="about-section">
         <h2>{t('about.experience.title')}</h2>
         <div>
           {info.professionalJourney.map(text => <MarkdownRenderer key={text} content={text} />)}
@@ -66,20 +96,28 @@ function Profile({
           {!experiences.length && !isLoading && <p>{t('portfolio.job')}</p>}
         </div>
       </section>
-      {!!info.keyResults.length && <section id="key-results">
+      {!!info.keyResults.length && <section id="key-results" className="about-section">
         <h2>{t('about.keyResults.title')}</h2>
         <div>{info.keyResults.map(item => <MarkdownRenderer key={item.summary} content={item.summary} />)}</div>
       </section>}
-      <section id="skills">
-        <h2>{t('about.skills.title')}</h2>
+      <section id="skills" className="about-section">
+        <h2>{copy.tools}</h2>
         <div>
           <p>{t('portfolio.method')}</p>
           {info.philosophy.map(text => <MarkdownRenderer key={text} content={text} />)}
           {info.toolbox.map(text => <MarkdownRenderer key={text} content={text} />)}
-          <p>{skills.map(skill => skill.title).join(' · ')}</p>
+          <ul className="about-toolbox" role="list">
+            {toolboxGroups.map((tools, index) => (
+              <li key={copy.groups[index]}>
+                <h3>{copy.groups[index]}</h3>
+                <p>{tools.join(' · ')}</p>
+              </li>
+            ))}
+          </ul>
+          {skills.length > 0 && <p>{skills.map(skill => skill.title).join(' · ')}</p>}
         </div>
       </section>
-      <section id="education">
+      <section id="education" className="about-section">
         <h2>{t('about.education.title')}</h2>
         <div>
           {education.length ? education.map(item => (
@@ -90,10 +128,17 @@ function Profile({
           )) : <p>{t('portfolio.school')}</p>}
         </div>
       </section>
-      {!!info.languages.length && <section>
+      {!!info.languages.length && <section className="about-section">
         <h2>{t('about.languages.title')}</h2>
         <p>{info.languages.map(item => [item.name, item.level].filter(Boolean).join(' · ')).join(' / ')}</p>
       </section>}
+      <section className="about-section about-close" aria-labelledby="about-close-title">
+        <div>
+          <h2 id="about-close-title">{copy.ctaTitle}</h2>
+          <p>{copy.ctaText}</p>
+        </div>
+        <Link className="action primary" to="/contact">{copy.ctaLabel}</Link>
+      </section>
     </div>
   );
 }

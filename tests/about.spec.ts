@@ -52,5 +52,22 @@ test('About page renders DB-driven content', async ({ page }) => {
 
   await expect(page.getByText('Reduced flakiness by 40%')).toBeVisible();
   await expect(page.getByText('Shipped platforms')).toBeVisible();
-  await expect(page.getByText('TypeScript')).toBeVisible();
+  await expect(page.getByText('TypeScript', { exact: true })).toBeVisible();
+});
+
+test('About story, path, toolbox and contact link stay usable on a narrow localized page', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(() => localStorage.setItem('preferred-language', 'am'));
+  await page.route('**/rest/v1/*', route => route.fulfill({ json: [] }));
+  await page.goto('/my-portfolio/about');
+
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Իմ մասնագիտական ուղին' })).toBeVisible();
+  await expect(page.locator('.about-path > li')).toHaveCount(3);
+  await expect(page.locator('.about-toolbox > li')).toHaveCount(4);
+  const contact = page.getByRole('link', { name: 'Կապ հաստատել', exact: true });
+  await expect(contact).toHaveAttribute('href', /\/contact\/?$/);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await contact.click();
+  await expect(page).toHaveURL(/\/contact\/?$/);
 });

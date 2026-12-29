@@ -10,12 +10,16 @@ test('an unavailable CMS leaves case studies, notes, profile and languages usabl
   await expect(page.locator('main .study[href$="/work/checkout"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Engineering Notes' })).toBeVisible();
   await expect(page.locator('main')).not.toContainText('could not be loaded');
+  await page.locator('button[aria-controls="site-nav"]').click();
   await page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page.locator('.study')).toHaveCount(4);
+  await page.locator('button[aria-controls="site-nav"]').click();
   await page.locator('nav a[href$="/blog"]').click();
   await expect(page.locator('details')).toHaveCount(4);
+  await page.locator('button[aria-controls="site-nav"]').click();
   await page.locator('nav a[href$="/about"]').click();
   await expect(page.locator('#experience')).toContainText('Zealous Tech');
+  await page.locator('button[aria-controls="site-nav"]').click();
   await page.locator('header select').selectOption('am');
   await expect(page.locator('html')).toHaveAttribute('lang', 'hy');
   await expect(page.locator('main')).not.toContainText('[missing:');

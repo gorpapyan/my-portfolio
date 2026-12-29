@@ -29,19 +29,19 @@ for (const width of [320, 375, 768, 1024, 1440]) {
       await expect.poll(async () => (await header.boundingBox())?.y).toBeCloseTo(0, 0);
     }
 
-    if (width <= 940) {
-      await page.evaluate(() => window.scrollTo(0, 500));
-      const beforeOpen = await page.evaluate(() => window.scrollY);
-      const box = (await menu.boundingBox())!;
-      // Click the pinned control in place without Playwright's automatic scrolling.
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(beforeOpen, 0);
-      await expect(menu).toHaveAttribute('aria-expanded', 'true');
-      await nav.getByRole('link', { name: 'QA Lab' }).press('Escape');
-      await expect(menu).toBeFocused();
-      await expect(menu).toHaveAttribute('aria-expanded', 'false');
-      await menu.click();
-    }
+    await page.evaluate(() => window.scrollTo(0, 500));
+    const beforeOpen = await page.evaluate(() => window.scrollY);
+    const box = (await menu.boundingBox())!;
+    // Click the pinned control in place without Playwright's automatic scrolling.
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(beforeOpen, 0);
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await nav.getByRole('link', { name: 'QA Lab' }).press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(header.locator('.mast-cta')).toHaveAttribute('href', base + 'contact');
+    await expect(nav).toBeHidden();
+    await menu.press('Enter');
 
     await nav.getByRole('link', { name: 'QA Lab' }).click();
     await expect(page).toHaveURL(base + 'lab');
@@ -68,4 +68,17 @@ test('skip link stays visible after scrolling and lands below the navbar', async
   await expect(main).toBeFocused();
   const mastHeight = (await header.boundingBox())!.height;
   await expect.poll(async () => (await main.boundingBox())?.y).toBeGreaterThanOrEqual(mastHeight - 1);
+});
+
+test('the menu keeps links and language settings reachable on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 340 });
+  await page.goto(base);
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  await menu.press('Enter');
+  const nav = page.getByRole('navigation', { name: 'Menu' });
+  const language = nav.getByRole('combobox', { name: 'Language' });
+  await language.scrollIntoViewIfNeeded();
+  await expect(language).toBeInViewport();
+  await expect(nav.getByRole('button', { name: 'Download CV' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
