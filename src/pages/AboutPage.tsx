@@ -31,11 +31,11 @@ export function AboutPage() {
   useEffect(() => {
     const path = pathRef.current;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!path || drewPath.current || preference.matches || typeof IntersectionObserver === 'undefined') return;
+    if (isLoading || !path || drewPath.current || preference.matches || typeof IntersectionObserver === 'undefined') return;
 
     // The rail is decorative. Without the observer or motion, the entire story is still readable.
     const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
+      if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.15)) return;
       observer.disconnect();
       if (preference.matches) return;
       drewPath.current = true;
@@ -43,7 +43,7 @@ export function AboutPage() {
     }, { rootMargin: '-96px 0px -10% 0px', threshold: 0.15 });
     observer.observe(path);
     return () => observer.disconnect();
-  }, [usePublishedContent]);
+  }, [isLoading, usePublishedContent]);
 
   const shell = { hasCheckoutCase, pathRef };
   return usePublishedContent ? <PublishedProfile {...shell} /> : <Profile {...shell} />;

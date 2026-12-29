@@ -146,3 +146,24 @@ test('career proof is available when scroll observation is unsupported', async (
   await path.getByRole('link', { name: 'Explore the QA Engineering Lab' }).press('Enter');
   await expect(page).toHaveURL(/\/lab\/?$/);
 });
+
+test('a timeline already in view draws after the CMS flags settle', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1120 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await aboutFixtures(page);
+  let releaseFlags!: () => void;
+  const flagsReady = new Promise<void>(resolve => { releaseFlags = resolve; });
+  await page.route('**/rest/v1/feature_flags?*', async route => {
+    await flagsReady;
+    return route.fallback();
+  });
+  await page.goto('/my-portfolio/about/', { waitUntil: 'domcontentloaded' });
+  const heading = page.locator('.about-path h3').first();
+  try {
+    await expect(heading).toBeInViewport();
+    await expect(page.locator('.about-path')).not.toHaveAttribute('data-drawn', 'true');
+  } finally {
+    releaseFlags();
+  }
+  await expect(page.locator('.about-path')).toHaveAttribute('data-drawn', 'true');
+});
