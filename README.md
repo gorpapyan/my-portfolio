@@ -141,15 +141,7 @@ cd my-portfolio
 npm install
 ```
 
-3. Set up environment variables (**required**):
-```bash
-# Create a .env file in the project root
-# Add your Supabase credentials:
-VITE_SUPABASE_URL=https://ocsoqppieozakfmjrrsh.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
-```
-
-**Important**: You must provide a valid `VITE_SUPABASE_ANON_KEY` for the application to work. Get your key from the [Supabase Dashboard](https://supabase.com/dashboard) → Project Settings → API → `anon` `public` key.
+3. The tracked `.env` contains the public project URL and publishable browser key. For a separate development project copy `.env.example` to `.env.local` and replace both values. Never put a privileged key in a `VITE_*` variable.
 
 4. Start the development server:
 ```bash
@@ -172,21 +164,11 @@ The application requires the following environment variables:
 
 | Variable | Description | Required | Default |
 |----------|-------------|----------|---------|
-| `VITE_SUPABASE_URL` | Supabase project URL | Yes | `https://ocsoqppieozakfmjrrsh.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anonymous key | **Yes** | None (must be provided) |
-| `VITE_SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (for seeding scripts only) | No | None |
-| `VITE_CV_URL` | URL to CV PDF file | No | Supabase storage URL |
-| `VITE_PORTRAIT_URL` | URL to portrait image | No | Supabase storage URL |
-
-**Important:** Create a `.env` file in the project root with your Supabase credentials:
-
-```env
-VITE_SUPABASE_URL=https://ocsoqppieozakfmjrrsh.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
-VITE_SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here  # Only for seeding
-```
-
-See `.env.example` for a complete template.
+| `VITE_SUPABASE_URL` | Supabase project URL | Yes | Portfolio project |
+| `VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY` | Browser key | Yes | Portfolio publishable key |
+| `VITE_SUPABASE_ANON_KEY` | Legacy override | No | None |
+| `VITE_CV_URL` | CV PDF | No | Supabase documents bucket |
+| `VITE_PORTRAIT_URL` | Profile image | No | Bundled portrait |
 
 ### Shared Utilities
 
@@ -268,7 +250,7 @@ npm run seed:case-studies
 - **Authentication**: Admin link only visible when logged in
 - **Route Protection**: `/admin/dashboard` redirects unauthenticated users to `/admin/login`
 - **RLS Policies**: Supabase Row-Level Security enforces admin-only write access
-- **Email-based**: Admin email configured in RLS policies (`gorpapyan2@gmail.com`)
+- **Admin access** requires the server-managed `app_metadata.portfolio_admin` claim.
 
 2. **Validation Layer** (`src/lib/schemas/`):
    - Runtime validation using Zod for type safety
@@ -334,7 +316,7 @@ return <DataGrid items={data} onEdit={updateData} onDelete={deleteData} />;
 
 **RLS Policies:**
 |- Public read access for published content
-|- Admin-only write access (email-based authentication)
+|- Admin-only write access (server-managed admin claim)
 |- Public insert access for contact submissions
 
 ### Translation System
@@ -516,8 +498,8 @@ The portfolio includes a secure admin dashboard for managing all content. Access
 1. **Create Admin User**: 
    - Go to your Supabase project dashboard
    - Navigate to Authentication > Users
-   - Create a new user with email `gorpapyan2@gmail.com` (or update the email in RLS policies)
-   - Set a secure password
+   - Create and verify the intended admin's Auth account. A dashboard login alone does not create an application user.
+   - Assign `portfolio_admin: true` in app metadata for that verified user via the trusted Auth Admin API. Keep privileged keys server-side. Sign in again to refresh the session.
 
 2. **Admin Dashboard Features**:
    - **Blog Management**: Create, edit, delete blog posts with markdown formatting
@@ -530,7 +512,7 @@ The portfolio includes a secure admin dashboard for managing all content. Access
 
 3. **Security Features**:
    - Email/password authentication via Supabase Auth
-   - Row Level Security (RLS) policies restrict admin operations to specific email
+   - Row Level Security (RLS) policies restrict admin operations to users with the admin claim
    - Session persistence with automatic logout
    - Protected routes redirect unauthenticated users to login
 
@@ -930,28 +912,11 @@ You can also add new keys ad-hoc via the Settings page.
 - `npm run seed:about` - Seed all about content to Supabase
 - `npm run seed:all` - Seed all data to Supabase
 
-### Database Setup (Optional)
+### Fresh Supabase project
 
-If you want to use Supabase for translation management:
+Use an empty project with the Data API and automatic RLS enabled. Disable automatic table grants. From the repository root, run `node scripts/bootstrap-portfolio.mjs portfolio.sql`. Review the generated file and run it once in the new project's SQL editor as postgres. The transaction creates the schema, grants, policies, storage buckets and public content. Do not replay the historical migrations on top of it. The script will stop on existing tables and does not restore user accounts or private messages.
 
-1. Create a Supabase project
-2. Run the migration to create the translations table:
-```sql
--- See src/scripts/seedTranslations.ts for the complete migration
-CREATE TABLE translations (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  key TEXT NOT NULL,
-  language TEXT NOT NULL CHECK (language IN ('en', 'ru', 'am')),
-  value TEXT NOT NULL,
-  category TEXT NOT NULL DEFAULT 'common',
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(key, language)
-);
-```
-
-3. Set up RLS policies for public read access
-4. Seed the database with existing translations using the utility script
+Upload the desired PDF to `documents/Gor_Papyan_CV.pdf` in Storage. The site can also generate a CV locally. Keep the public contact details separate from the project owner's login.
 
 ### Adding New Languages
 

@@ -81,6 +81,7 @@ export function useTranslationService(): TranslationService {
         const { data, error: supabaseError } = await supabase
           .from('translations')
           .select('*')
+          .order('id')
           .range(from, from + pageSize - 1);
 
         if (supabaseError) throw supabaseError;

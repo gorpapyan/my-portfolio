@@ -7,7 +7,7 @@ export function useAuthService() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const isAdmin = user?.email === 'gorpapyan2@gmail.com';
+  const isAdmin = user?.app_metadata?.portfolio_admin === true;
 
   const signIn = async (email: string, password: string) => {
     try {
