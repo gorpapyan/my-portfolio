@@ -123,6 +123,22 @@ for (const lang of ['en', 'ru', 'am']) {
 }
 insert('translations', 'key,language,value,category', strings,
   ' on conflict (key,language) do update set value = excluded.value, category = excluded.category');
+
+// Some English login, dashboard and error labels only exist in older seeds.
+// Keep current translations and skip the legacy UPDATEs and transaction wrappers.
+const fallbackRows = [];
+for (const file of ['add_missing_translation_keys.sql', 'add_hardcoded_text_translations.sql',
+  '20251022133000_add_about_admin_translations.sql', 'seed_translations.sql']) {
+  const source = read(migrations + '/' + file);
+  const row = /^[ \t]*\('((?:[^']|'')+)',\s*'(en|ru|am)',\s*'((?:[^']|'')*)',\s*'((?:[^']|'')+)'\),?$/gm;
+  const matches = [...source.matchAll(row)];
+  if (!matches.length || matches.length !== source.match(/^[ \t]*\('/gm)?.length) {
+    throw new Error('Review translation rows in ' + file);
+  }
+  for (const match of matches) fallbackRows.push(match.slice(1).map(s => s.replaceAll("''", "'")));
+}
+insert('translations', 'key,language,value,category', fallbackRows, ' on conflict (key,language) do nothing');
+
 const flags = data('src/scripts/seedFeatureFlags.ts', 'initialFeatureFlags');
 insert('feature_flags', 'flag_key,content_type,description,enabled', flags.map(f => [f.flag_key,f.content_type,f.description,f.enabled]));
 const projects = data('src/pages/WorkPage/projectsData.ts', 'projects');
