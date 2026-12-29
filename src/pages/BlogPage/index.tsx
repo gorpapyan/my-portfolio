@@ -26,8 +26,7 @@ export function PublishedNotes({ home = false, latest = true, cases = false }:
   const { blogPosts, isLoading, error } = usePublicBlogPosts(language);
   const posts = home ? blogPosts.filter((post, i) =>
     (cases && caseSlugs.includes(post.slug)) || (latest && i < 3)) : blogPosts;
-  if (isLoading) return null;
-  if (error || !posts.length) return home ? <NotesPreview /> : null;
+  if (isLoading || error || !posts.length) return home ? <NotesPreview /> : null;
   return (
     <section className="band">
       <div className="section-title">
@@ -44,7 +43,7 @@ export function PublishedNotes({ home = false, latest = true, cases = false }:
 }
 
 export function BlogPage() {
-  const { error } = useOutletContext<PublicFeatureFlags>();
+  const { isLoading, error } = useOutletContext<PublicFeatureFlags>();
   const { t } = useLanguage();
   return (
     <div className="wrap page reading">
@@ -58,7 +57,7 @@ export function BlogPage() {
           <a className="text-link" href={source}>{t('portfolio.source')} <ArrowUpRight size={16} /></a>
         </details>
       ))}
-      {!error && <PublishedNotes />}
+      {!isLoading && !error && <PublishedNotes />}
     </div>
   );
 }

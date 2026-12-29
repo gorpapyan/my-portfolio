@@ -29,3 +29,10 @@ jobs:
       - run: npm run test:ui
         env:
           PW_PREVIEW: '1'
+      - name: Install WebKit for cross-browser smoke tests
+        run: npx playwright install --with-deps webkit
+      - name: Verify the recruiter and contact journeys in WebKit
+        run: npm run test:ui -- tests/portfolio.spec.ts tests/portfolio-audit.spec.ts --grep "main public journeys|compact keyboard navigation"
+        env:
+          PW_PREVIEW: '1'
+          PW_BROWSER: webkit

@@ -13,7 +13,7 @@ export function LabEvidence() {
   return (
     <section className="lab-sample" aria-labelledby="sample-heading">
       <div className="kicker">{t('portfolio.sample')} · {sample.date}</div>
-      <h3 id="sample-heading">{t('portfolio.integrationTests')} · #{sample.number}</h3>
+      <h2 id="sample-heading">{t('portfolio.integrationTests')} · #{sample.number}</h2>
       <dl>
         {counts.map(([name, value]) => <div key={name}>
           <dt>{name}</dt><dd>{value}</dd>

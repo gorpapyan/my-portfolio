@@ -1,0 +1,26 @@
+.portfolio .public-route-loading {
+  min-block-size: min(60vh, 32rem);
+}
+
+.portfolio .public-route-placeholder {
+  display: grid;
+  gap: var(--space-12);
+  margin-block: var(--space-24);
+}
+
+.portfolio .public-route-placeholder span {
+  display: block;
+  inline-size: min(100%, 32rem);
+  block-size: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.portfolio .public-route-placeholder span:first-child {
+  inline-size: min(75%, 20rem);
+  block-size: 2.5rem;
+}
+
+.portfolio .public-route-placeholder span:last-child {
+  inline-size: min(85%, 26rem);
+}

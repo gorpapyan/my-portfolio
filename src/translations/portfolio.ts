@@ -60,6 +60,22 @@ const copy: Record<string, [string, string, string]> = {
     "Проекты",
     "Նախագծեր",
   ],
+  'checkoutCta': [
+    'See the checkout retry case',
+    'Разбор повторного оформления заказа',
+    'Դիտել պատվերի կրկնափորձի վերլուծությունը',
+  ],
+  'tryReplay': [
+    'Try the checkout replay',
+    'Попробовать симуляцию заказа',
+    'Փորձարկել պատվերի կրկնափորձը',
+  ],
+  'syntheticDemo': ['Synthetic demo', 'Симуляция', 'Փորձնական մոդելավորում'],
+  'checkout.outcome': [
+    'In the synthetic marketplace, the retry returned the same order ID. Only the independent PostgreSQL check caught the duplicate write.',
+    'В тестовом маркетплейсе повтор вернул тот же ID заказа. Двойную запись выявила только независимая проверка PostgreSQL.',
+    'Փորձնական հարթակում կրկնափորձը վերադարձրեց պատվերի նույն ID-ն։ Կրկնակի գրառումը բացահայտեց միայն PostgreSQL-ի անկախ ստուգումը։',
+  ],
   'seeWork': [
     "Explore work",
     "Смотреть проекты",
@@ -121,9 +137,9 @@ const copy: Record<string, [string, string, string]> = {
     "Բացել լաբորատորիան",
   ],
   'labOverview': [
-    'Inspect recent automation runs, reproduce a checkout bug and run checks on this page.',
-    'Изучите последние запуски, воспроизведите ошибку заказа и проверьте эту страницу.',
-    'Ուսումնասիրեք վերջին գործարկումները, վերարտադրեք պատվերի սխալը և ստուգեք այս էջը։',
+    'Try the checkout simulation, inspect recorded and live CI evidence, and run checks on this page.',
+    'Попробуйте симуляцию заказа, изучите сохранённые и текущие результаты CI и проверьте эту страницу.',
+    'Փորձարկեք պատվերի մոդելավորումը, ուսումնասիրեք CI-ի գրանցված ու ընթացիկ արդյունքները և ստուգեք այս էջը։',
   ],
   'labIntro': [
     "See what a checkout retry can hide, then inspect the Playwright tests behind this site.",
@@ -226,9 +242,9 @@ const copy: Record<string, [string, string, string]> = {
     "Օրինակ դիտարկիչում",
   ],
   'simInfo': [
-    "The client retries with the same key. Both responses show order #42. Toggle a hidden duplicate and compare the checks.",
-    "Клиент повторяет запрос с тем же ключом. Оба ответа показывают заказ №42. Включите скрытый дубликат и сравните проверки.",
-    "Հաճախորդը հարցումը կրկնում է նույն բանալիով։ Երկու պատասխաններն էլ ցույց են տալիս №42 պատվերը։ Միացրեք թաքնված կրկնօրինակը և համեմատեք ստուգումները։",
+    "This simulation runs entirely in your browser, without an API or database connection. Both illustrated responses show order #42. Toggle a hidden duplicate and compare the checks.",
+    "Симуляция работает только в браузере, без подключения к API или базе. Оба демонстрационных ответа показывают заказ №42. Включите скрытый дубликат и сравните проверки.",
+    "Մոդելավորումն աշխատում է միայն դիտարկիչում՝ առանց API-ի կամ տվյալների բազայի կապի։ Երկու ցուցադրված պատասխաններն էլ ցույց են տալիս №42 պատվերը։ Միացրեք թաքնված կրկնօրինակը և համեմատեք ստուգումները։",
   ],
   'rows': [
     "Stored orders",
@@ -321,9 +337,9 @@ const copy: Record<string, [string, string, string]> = {
     "Պտտելու համար քաշեք",
   ],
   'checkout.title': [
-    "Quality Engineering Lab",
-    "Quality Engineering Lab",
-    "Quality Engineering Lab",
+    "Catching a duplicate checkout order",
+    "Как обнаружить двойной заказ",
+    "Ինչպես հայտնաբերել կրկնակի պատվերը",
   ],
   'checkout.risk': [
     "A checkout retry returned the original order ID but wrote a second order. An API-only check missed it.",

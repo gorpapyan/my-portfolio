@@ -12,7 +12,7 @@
     "test:tokens": "node scripts/verify-design-tokens.mjs",
     "test:ui": "playwright test",
     "preview": "vite preview",
-    "build": "vite build",
+    "build": "vite build && node --test scripts/static-route-entries.test.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
     "seed:blog": "tsx src/scripts/seedBlogPosts.ts",

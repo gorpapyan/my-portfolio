@@ -18,10 +18,12 @@ async function fixtures(page: Page, enabled = flags) {
   await page.route('**/api.emailjs.com/**', route => route.abort());
 }
 
-for (const [language, html, role] of [
-  ['en', 'en', 'QA Automation Engineer'], ['am', 'hy', 'Թեստավորման ավտոմատացման ինժեներ'], ['ru', 'ru', 'Инженер по автоматизации тестирования'],
+for (const [language, html, role, checkoutCta] of [
+  ['en', 'en', 'QA Automation Engineer', 'See the checkout retry case'],
+  ['am', 'hy', 'Թեստավորման ավտոմատացման ինժեներ', 'Դիտել պատվերի կրկնափորձի վերլուծությունը'],
+  ['ru', 'ru', 'Инженер по автоматизации тестирования', 'Разбор повторного оформления заказа'],
 ]) {
-  for (const width of [390, 1366]) {
+  for (const width of [320, 390, 1366]) {
     test(`${language} at ${width}px supports the main public journeys`, async ({ page }) => {
       await fixtures(page);
       await page.setViewportSize({ width, height: 850 });
@@ -42,11 +44,14 @@ for (const [language, html, role] of [
       };
       await expect(page.getByText('Fixture project')).toBeVisible();
       await checkLayout();
-      await page.locator('main a[href$="/work"]').first().click();
-      await page.locator('a[href$="/work/checkout"]').click();
+      await page.getByRole('link', { name: checkoutCta }).click();
+      await expect(page).toHaveURL(/\/work\/checkout$/);
       await expect(page.locator('a[href$="/tests/api/orders.spec.ts"]')).toBeVisible();
       await checkLayout();
-      await navigate('lab');
+      await page.locator('article a[href$="/lab"]').click();
+      await expect(page.locator('main section').first()).toHaveClass('replay');
+      await expect(page.locator('main h1')).toBeVisible();
+      await checkLayout();
       await page.locator('button[aria-controls="check-results"]').click();
       await expect(page.locator('#check-results strong')).toHaveCount(4);
       await expect(page.locator('#check-results .failure')).toHaveCount(0);
@@ -102,6 +107,7 @@ test('disabled sections are hidden and deep links are gated', async ({ page }) =
   await page.goto(base);
   await expect(page.locator('header select, nav a[href$="/blog"], nav a[href$="/work"]')).toHaveCount(0);
   await expect(page.getByText('Selected work')).toHaveCount(0);
+  await expect(page.locator('.intro a[href$="/work/checkout"]')).toHaveCount(0);
   for (const path of ['work/ai', 'blog/fixture']) {
     await page.goto(base + path);
     await expect(page.getByText('This section is unavailable.')).toBeVisible();

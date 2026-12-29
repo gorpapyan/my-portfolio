@@ -14,6 +14,16 @@ export interface PublicFeatureFlags {
   error: string | null;
 }
 
+// Match the bundled public site on first paint and while the remote source is unavailable.
+const bundledPublicFlags: Record<string, boolean> = {
+  blog_section: true,
+  work_section: true,
+  case_studies_section: true,
+  featured_projects_section: true,
+  latest_articles_section: true,
+  language_selector: true,
+};
+
 /**
  * Service hook for reading public feature flags from Supabase
  * Provides read-only access to feature flags for controlling content visibility
@@ -40,7 +50,7 @@ export interface PublicFeatureFlags {
  * @returns {PublicFeatureFlags} Service object with flag lookup and loading state
  */
 export function usePublicFeatureFlags(): PublicFeatureFlags {
-  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const [flags, setFlags] = useState<Record<string, boolean>>(bundledPublicFlags);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,14 +71,7 @@ export function usePublicFeatureFlags(): PublicFeatureFlags {
         console.warn('Using bundled portfolio content. Feature flags unavailable.', err);
         setError(err instanceof Error ? err.message : 'Failed to load feature flags');
         // Only bundled public content is rendered while the service is unavailable.
-        setFlags({
-          blog_section: true,
-          work_section: true,
-          case_studies_section: true,
-          featured_projects_section: true,
-          latest_articles_section: true,
-          language_selector: true,
-        });
+        setFlags(bundledPublicFlags);
       } finally {
         window.clearTimeout(timer);
         if (active) setIsLoading(false);

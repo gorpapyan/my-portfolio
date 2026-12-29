@@ -19,14 +19,14 @@ export function Projects({ featured = false }: { featured?: boolean }) {
 }
 
 export function WorkPage() {
-  const { error } = useOutletContext<PublicFeatureFlags>();
+  const { isLoading, error } = useOutletContext<PublicFeatureFlags>();
   const { t } = useLanguage();
   return (
     <div className="wrap page">
       <div className="kicker">{t('portfolio.demo')}</div>
       <h1>{t('portfolio.cases')}</h1>
       <Studies />
-      {!error && <Projects />}
+      {!isLoading && !error && <Projects />}
     </div>
   );
 }
