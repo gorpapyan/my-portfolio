@@ -7,13 +7,15 @@ const orders = files + '/tests/api/orders.spec.ts';
 export const studies = [
   {
     id: 'checkout',
+    scope: 'syntheticDemo',
     stack: 'Playwright · TypeScript · PostgreSQL',
     source: orders,
-    evidence: files + '/docs/interview-walkthrough.md',
+    evidence: labRepo + '/blob/def78a8d6a586c4a8778159129f0169013bc2231/docs/finding-verification.md#worked-example-checkout-replays-mask-duplicate-orders',
     command: "npm test -- --project=api --grep 'ORD-1 repeated order replay'",
   },
   {
     id: 'isolation',
+    scope: 'demo',
     stack: 'Playwright · Node.js',
     source: isolation,
     evidence: isolation + '/blob/main/reports/results.json',
@@ -21,6 +23,7 @@ export const studies = [
   },
   {
     id: 'events',
+    scope: 'syntheticDemo',
     stack: 'Webhooks · REST API · SQL',
     source: orders,
     evidence: files + '/contracts/business-risks.json',
@@ -28,6 +31,7 @@ export const studies = [
   },
   {
     id: 'ai',
+    scope: 'offlineDemo',
     stack: 'TypeScript · AI evals',
     source: files + '/evals/executable-plan.ts',
     evidence: labRepo + '/actions/runs/50286265468',

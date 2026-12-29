@@ -1,10 +1,10 @@
-import { Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin, Linkedin } from 'lucide-react';
 import { Card } from '../../components/shared/Card';
 import { useLanguage } from '../../context/LanguageContext';
 import { TranslationText } from '../../components/shared/TranslationText';
 
 interface ContactDetail {
-  icon: typeof Mail | typeof Phone | typeof MapPin;
+  icon: typeof Mail;
   label: string;
   value: string;
   href?: string;
@@ -19,6 +19,12 @@ export function ContactInfo() {
       label: t('contact.email'),
       value: 'gorpapyan2@gmail.com',
       href: 'mailto:gorpapyan2@gmail.com'
+    },
+    {
+      icon: Linkedin,
+      label: 'LinkedIn',
+      value: 'linkedin.com/in/gorpapyan',
+      href: 'https://www.linkedin.com/in/gorpapyan/'
     },
     {
       icon: Phone,
@@ -42,14 +48,14 @@ export function ContactInfo() {
         {contactDetails.map(({ icon: Icon, label, value, href }) => (
           <div key={label} className="flex items-start gap-[var(--space-16)]">
             <div className="icon-circle">
-              <Icon className="h-[var(--space-16)] w-[var(--space-16)] text-accent" />
+              <Icon aria-hidden="true" className="h-[var(--space-16)] w-[var(--space-16)] text-accent" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-[length:var(--font-100)] text-[var(--text-muted)]">{label}</div>
               {href ? (
                 <a
                   href={href}
-                  className="text-[var(--text)] hover:text-accent transition-colors"
+                  className="inline-flex min-h-[var(--size-tap)] items-center text-[var(--text)] underline underline-offset-4 hover:text-accent transition-colors"
                 >
                   {value}
                 </a>
