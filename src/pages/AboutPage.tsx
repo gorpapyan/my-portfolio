@@ -2,22 +2,20 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import type { PublicFeatureFlags } from '../lib/services/usePublicFeatureFlags';
-import type { AboutContent } from '../lib/db/getAbout';
-import type { Experience, Education, Skill } from '../types/database.types';
+import type { AboutLanguage } from '../lib/db/getAbout';
+import type { Experience, Education } from '../types/database.types';
 import { useAboutPageData } from '../hooks/useAboutPageData';
 import { useExperienceService } from '../lib/services/useExperienceService';
 import { useEducationService } from '../lib/services/useEducationService';
-import { useSkillService } from '../lib/services/useSkillService';
 import { ResumeButton } from '../components/ResumeButton';
-import { MarkdownRenderer } from '../components/markdown/MarkdownRenderer';
 
 import { getAboutCopy } from './aboutCopy';
 import '../styles/about-page.css';
 
 const toolboxGroups = [
   ['Playwright', 'TypeScript'],
-  ['Python / pytest', 'Postman', 'Kafka'],
-  ['Swift / XCUITest'],
+  ['Python / pytest', 'Zod', 'Postman', 'Kafka'],
+  ['Swift / XCUITest', 'Mountebank'],
   ['SQL / PostgreSQL', 'CI/CD'],
 ] as const;
 
@@ -55,25 +53,21 @@ type ProfileShell = {
 };
 
 function PublishedProfile(shell: ProfileShell) {
-  const { aboutContent: info, portraitUrl } = useAboutPageData();
-  const { experiences, isLoading } = useExperienceService();
+  const { languages, portraitUrl } = useAboutPageData();
+  const { experiences } = useExperienceService();
   const { education } = useEducationService();
-  const { skills } = useSkillService();
-  return <Profile {...shell} {...{ info, portraitUrl, experiences, education, skills, isLoading }} />;
+  return <Profile {...shell} {...{ languages, portraitUrl, experiences, education }} />;
 }
 
 type ProfileProps = ProfileShell & {
-  info?: AboutContent;
+  languages?: AboutLanguage[];
   portraitUrl?: string | null;
   experiences?: Experience[];
   education?: Education[];
-  skills?: Skill[];
-  isLoading?: boolean;
 };
 
 function Profile({
-  info = { professionalJourney: [], keyResults: [], philosophy: [], toolbox: [], languages: [] },
-  portraitUrl, experiences = [], education = [], skills = [], isLoading = false, hasCheckoutCase, pathRef,
+  languages = [], portraitUrl, experiences = [], education = [], hasCheckoutCase, pathRef,
 }: ProfileProps) {
   const { language, t } = useLanguage();
   const copy = getAboutCopy(language);
@@ -88,7 +82,7 @@ function Profile({
           <p className="about-role">{t('portfolio.role')}</p>
           <p className="about-approach">{copy.approach}</p>
           <p>{copy.home}</p>
-          <div className="about-story-actions">
+          <div className="about-story-actions about-glass">
             <Link className="action primary" to={hasCheckoutCase ? '/work/checkout' : '/lab'}>
               {hasCheckoutCase ? copy.checkout : copy.labEvidence}
             </Link>
@@ -101,7 +95,32 @@ function Profile({
           <figcaption>{copy.location}</figcaption>
         </figure>
       </section>
-      <section className="about-section" aria-labelledby="about-path-title">
+      <section id="experience" className="about-section" aria-labelledby="about-experience-title">
+        <h2 id="about-experience-title">{t('about.experience.title')}</h2>
+        <div className="about-experience-body">
+          {experiences.length ? (
+            <ul className="about-roles" role="list">
+              {experiences.map(job => (
+                <li key={job.id}>
+                  <h3>{job.role} · {job.company}</h3>
+                  <p className="stack-label">{job.period}</p>
+                </li>
+              ))}
+            </ul>
+          ) : <h3>{t('portfolio.job')}</h3>}
+          <ul className="about-contributions">
+            {copy.contributions.map(([title, detail]) => (
+              <li key={title}><strong>{title}</strong><p>{detail}</p></li>
+            ))}
+          </ul>
+          <article className="about-ownership">
+            <div className="kicker">{copy.commercialLabel}</div>
+            <h3>{copy.ownership}</h3>
+            <p>{copy.commercial}</p>
+          </article>
+        </div>
+      </section>
+      <section id="method" className="about-section" aria-labelledby="about-path-title">
         <h2 id="about-path-title">{copy.path}</h2>
         <ol className="about-path" ref={pathRef} role="list">
           {copy.stages.map(([title, detail], index) => (
@@ -110,70 +129,44 @@ function Profile({
               <div>
                 <h3>{title}</h3>
                 <p>{detail}</p>
-                {index === 1 && hasCheckoutCase && (
-                  <Link className="text-link" to="/work/checkout">{copy.checkoutEvidence}</Link>
-                )}
-                {index === 2 && <Link className="text-link" to="/lab">{copy.labEvidence}</Link>}
+                {index === 1 && <Link className="text-link" to="/lab">{copy.tryReplay}</Link>}
               </div>
             </li>
           ))}
         </ol>
       </section>
-      <section id="experience" className="about-section">
-        <h2>{t('about.experience.title')}</h2>
-        <div>
-          {info.professionalJourney.map(text => <MarkdownRenderer key={text} content={text} />)}
-          {experiences.map(job => (
-            <article key={job.id}>
-              <div className="stack-label">{job.period}</div>
-              <h3>{job.role} · {job.company}</h3>
-              <p>{job.description}</p>
-              <ul>{job.achievements?.map(item => <li key={item}>{item}</li>)}</ul>
-            </article>
+      <section id="skills" className="about-section" aria-labelledby="about-tools-title">
+        <h2 id="about-tools-title">{copy.tools}</h2>
+        <ul className="about-toolbox" role="list">
+          {toolboxGroups.map((tools, index) => (
+            <li key={copy.groups[index]}>
+              <h3>{copy.groups[index]}</h3>
+              <p>{copy.uses[index]}</p>
+              <p className="about-tool-names">{tools.join(' · ')}</p>
+            </li>
           ))}
-          {!experiences.length && !isLoading && <p>{t('portfolio.job')}</p>}
-          <article className="about-ownership">
-            <h3>{copy.ownership}</h3>
-            <p>{copy.commercial}</p>
-          </article>
-        </div>
+        </ul>
       </section>
-      {!!info.keyResults.length && <section id="key-results" className="about-section">
-        <h2>{t('about.keyResults.title')}</h2>
-        <div>{info.keyResults.map(item => <MarkdownRenderer key={item.summary} content={item.summary} />)}</div>
-      </section>}
-      <section id="skills" className="about-section">
-        <h2>{copy.tools}</h2>
-        <div>
-          <p>{t('portfolio.method')}</p>
-          {info.philosophy.map(text => <MarkdownRenderer key={text} content={text} />)}
-          {info.toolbox.map(text => <MarkdownRenderer key={text} content={text} />)}
-          <ul className="about-toolbox" role="list">
-            {toolboxGroups.map((tools, index) => (
-              <li key={copy.groups[index]}>
-                <h3>{copy.groups[index]}</h3>
-                <p>{tools.join(' · ')}</p>
-              </li>
-            ))}
-          </ul>
-          {skills.length > 0 && <p>{skills.map(skill => skill.title).join(' · ')}</p>}
-        </div>
-      </section>
-      <section id="education" className="about-section">
-        <h2>{t('about.education.title')}</h2>
-        <div>
+      <div className="about-credentials">
+        <section id="education" aria-labelledby="about-education-title">
+          <h2 id="about-education-title">{t('about.education.title')}</h2>
           {education.length ? education.map(item => (
             <article key={item.id}>
-              <h3>{item.degree} · {item.school}</h3>
-              <p>{item.year} {item.description}</p>
+              <h3>{item.degree}</h3>
+              <p>{item.school}</p>
+              {item.year && <p>{item.year}</p>}
             </article>
           )) : <p>{t('portfolio.school')}</p>}
-        </div>
-      </section>
-      {!!info.languages.length && <section className="about-section">
-        <h2>{t('about.languages.title')}</h2>
-        <p>{info.languages.map(item => [item.name, item.level].filter(Boolean).join(' · ')).join(' / ')}</p>
-      </section>}
+        </section>
+        <section id="languages" aria-labelledby="about-languages-title">
+          <h2 id="about-languages-title">{t('about.languages.title')}</h2>
+          <dl>
+            {(languages.length ? languages : copy.languages).map(({ name, level }) => (
+              <div key={name}><dt>{name}</dt><dd>{level}</dd></div>
+            ))}
+          </dl>
+        </section>
+      </div>
       <section className="about-section about-close" aria-labelledby="about-close-title">
         <div>
           <h2 id="about-close-title">{copy.ctaTitle}</h2>
