@@ -11,6 +11,11 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://portfolio-ci.example.test
+      VITE_SUPABASE_ANON_KEY: fixture-only
+      VITE_ADMIN_KEY: fixture-document-editor
+      PW_DOCUMENT_KEY: fixture-document-editor
     steps:
       - uses: actions/checkout@v4
         with:
