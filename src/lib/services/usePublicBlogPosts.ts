@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../supabase';
 import { BlogPost, BlogPostTranslation } from '../../types/database.types';
 
@@ -48,23 +48,34 @@ export interface PublicBlogPostsService {
  * @returns {PublicBlogPostsService} Service object with blog posts and state
  */
 export function usePublicBlogPosts(language: 'en' | 'ru' | 'am' = 'en'): PublicBlogPostsService {
+  return useBlogPosts(language, false);
+}
+
+// Only authenticated admin screens use the draft-inclusive reader.
+export function useAdminBlogPosts(includeDrafts = true): PublicBlogPostsService {
+  return useBlogPosts('en', includeDrafts);
+}
+
+function useBlogPosts(language: 'en' | 'ru' | 'am', includeDrafts: boolean): PublicBlogPostsService {
   const [blogPosts, setBlogPosts] = useState<LocalizedBlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Load blog posts from Supabase with translations
+  // A late response for a previous locale must not replace the current article.
+  const latestRequest = useRef(0);
   const loadBlogPosts = useCallback(async () => {
+    const request = ++latestRequest.current;
     try {
       setIsLoading(true);
       setError(null);
 
-      // Fetch published blog posts only
-      const { data: posts, error: postsError } = await supabase
+      const query = supabase
         .from('blog_posts')
         .select('id, slug, image, read_time, published, created_at, updated_at, title, excerpt, content')
-        .eq('published', true)
         .order('created_at', { ascending: false });
+      const { data: posts, error: postsError } = await (includeDrafts ? query : query.eq('published', true));
 
+      if (request !== latestRequest.current) return;
       if (postsError) throw postsError;
 
       if (!posts || posts.length === 0) {
@@ -83,6 +94,7 @@ export function usePublicBlogPosts(language: 'en' | 'ru' | 'am' = 'en'): PublicB
         .in('blog_post_id', postIds)
         .eq('language', language);
 
+      if (request !== latestRequest.current) return;
       if (translationsError) throw translationsError;
 
       // Type cast translations
@@ -115,19 +127,20 @@ export function usePublicBlogPosts(language: 'en' | 'ru' | 'am' = 'en'): PublicB
             title: translation?.title || post.title || '',
             excerpt: translation?.excerpt || post.excerpt || '',
             content: translation?.content || post.content || null,
-            language: translation?.language || language
+            language: translation?.language || 'en'
           } as LocalizedBlogPost;
         })
       );
 
-      setBlogPosts(localizedPosts);
+      if (request === latestRequest.current) setBlogPosts(localizedPosts);
     } catch (err) {
+      if (request !== latestRequest.current) return;
       console.error('Error loading blog posts:', err);
       setError(err instanceof Error ? err.message : 'Failed to load blog posts');
     } finally {
-      setIsLoading(false);
+      if (request === latestRequest.current) setIsLoading(false);
     }
-  }, [language]);
+  }, [language, includeDrafts]);
 
   const refreshBlogPosts = useCallback(async () => {
     await loadBlogPosts();

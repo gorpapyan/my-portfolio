@@ -1,0 +1,83 @@
+.admin-access {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.admin-access-header {
+  background: var(--bg);
+  border-bottom: var(--border-1) solid var(--border);
+}
+.admin-access-header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: var(--space-16);
+  width: min(var(--page-max), 100% - 2 * var(--edge));
+  min-block-size: var(--header-height);
+  margin-inline: auto;
+}
+.admin-access-header .site-brand { min-block-size: var(--size-tap); }
+.admin-access-main {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  padding: var(--space-48) var(--edge);
+  background:
+    radial-gradient(ellipse at 15% 72%, rgb(var(--accent) / .06), transparent 53%),
+    radial-gradient(ellipse at 85% 24%, rgb(var(--accent) / .05), transparent 49%);
+}
+.admin-access-panel {
+  display: grid;
+  gap: var(--space-12);
+  width: min(100%, 29rem);
+  background: var(--surface);
+  border: var(--border-1) solid var(--border);
+  border-radius: var(--panel-radius);
+  padding: clamp(var(--space-16), 4vw, var(--space-32));
+}
+.admin-access-kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-accent);
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+}
+.admin-access-kicker svg { flex: none; }
+.admin-access-panel h1 {
+  font: var(--type-section-weight) var(--type-section-size)/var(--type-section-leading) var(--font-display);
+  letter-spacing: var(--type-section-tracking);
+}
+.admin-access-panel p { margin: 0; color: var(--text-muted); }
+.admin-access-symbol { color: var(--color-warning); }
+.admin-sign-in { margin-block-start: var(--space-8); }
+[data-fl] .admin-sign-in .control-feedback { margin: 0; }
+.admin-sign-in .control-feedback:not(:has(.control-notice)),
+.admin-caps-lock:empty {
+  position: absolute;
+  width: var(--border-1);
+  height: var(--border-1);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.admin-caps-lock { color: var(--color-warning); font-size: var(--type-meta-size); }
+[data-fl] .admin-sign-in .control-box .btn-icon {
+  width: var(--button-height);
+  height: var(--button-height);
+  inset-inline-end: 0;
+}
+[data-fl] .admin-sign-in .field-with-action {
+  padding-inline-end: calc(var(--button-height) + var(--input-pad));
+}
+.admin-sign-in :is(input, button) { scroll-margin-block: var(--space-16); }
+@media (max-width: 38.75rem) {
+  .admin-access-main { place-items: start center; padding-block: var(--space-32); }
+  .admin-access-header > div { padding-block: var(--space-4); }
+}
+@media (forced-colors: active) {
+  .admin-access-panel { border-color: CanvasText; }
+}

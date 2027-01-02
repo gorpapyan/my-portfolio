@@ -11,16 +11,21 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/my-portfolio/');
 });
 
-test('mobile menu opens and closes with the keyboard and restores focus', async ({ page }) => {
+test('mobile menu opens and closes with the keyboard and restores focus', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 390, height: 850 });
-  const menu = page.getByRole('button', { name: 'Menu' });
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
   await menu.press('Enter');
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true })).toBeFocused();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  await page.keyboard.press(tab);
+  await expect(drawer.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(drawer.getByRole('link', { name: 'Work', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
-  await expect(page.getByRole('navigation')).toBeHidden();
+  await expect(drawer).toBeHidden();
 });
 
 for (const width of [375, 1280]) {

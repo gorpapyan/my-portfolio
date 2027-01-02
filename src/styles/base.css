@@ -23,7 +23,7 @@
     margin: 0;
     padding: 0;
     background:
-      radial-gradient(1200px 700px at 10% -10%, rgba(var(--accent), 0.12), transparent 55%),
+      radial-gradient(1200px 700px at 10% -10%, rgb(var(--accent) / 0.12), transparent 55%),
       radial-gradient(900px 600px at 90% 0%, rgba(120, 180, 255, 0.08), transparent 55%),
       var(--bg);
     color: var(--text);
@@ -68,11 +68,31 @@
   }
 
   ::selection {
-    background: rgba(var(--accent), 0.25);
+    background: rgb(var(--accent) / 0.25);
   }
 }
 
 /* Ensure sections scroll properly with fixed header */
 section[id] {
   scroll-margin-top: var(--space-64);
+}
+
+/* The app opts in at its mount point. Leave document defaults outside this scope. */
+[data-fl] {
+  color-scheme: dark;
+  background-color: var(--color-canvas);
+  color: var(--color-text);
+  font: var(--type-body-weight) var(--type-body-size)/var(--type-body-leading) var(--type-body-family);
+  letter-spacing: var(--type-body-tracking);
+}
+
+[data-fl] :is(button, a, input, textarea, select, summary):focus-visible {
+  outline: var(--ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (forced-colors: active) {
+  [data-fl] :is(button, input, textarea, select) {
+    border: var(--border-1) solid ButtonText;
+  }
 }

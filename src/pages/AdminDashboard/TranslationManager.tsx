@@ -1,5 +1,10 @@
+import { Pagination } from './Collection';
+import { usePagination } from './collectionState';
+import { AdminDeletion } from './AdminDeletion';
+import { useAdminDeletion } from './useAdminDeletion';
+import { SearchField } from '../../components/shared/Field';
 import { useMemo, useState, useEffect, useCallback, useId } from 'react';
-import { Plus, Copy, Search, Filter, Download, AlertCircle } from 'lucide-react';
+import { Plus, Copy, Filter, Download, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { TranslationText } from '../../components/shared/TranslationText';
 import { VisuallyHidden } from '../../components/shared/VisuallyHidden';
@@ -34,7 +39,7 @@ const SUPPORTED_LANGUAGES = ['en', 'ru', 'am'] as const;
 export function TranslationManager() {
   const { t } = useLanguage();
   const translationService = useTranslationService();
-  const [page, setPage] = useState(1);
+  const deletion = useAdminDeletion();
   const [activeTab, setActiveTab] = useState<'all' | 'missing'>('all');
   const [missingDrafts, setMissingDrafts] = useState<Record<string, Partial<Record<'en' | 'ru' | 'am', string>>>>({});
   const [savingMissing, setSavingMissing] = useState<Record<string, boolean>>({});
@@ -45,10 +50,9 @@ export function TranslationManager() {
   const tabMissingId = useId();
   const panelAllId = useId();
   const panelMissingId = useId();
-  const searchInputId = useId();
   const categorySelectId = useId();
   const languageGroupId = useId();
-  const pageSize = 20;
+
   
   // Use centralized translation manager hook
   const {
@@ -67,7 +71,7 @@ export function TranslationManager() {
     setShowValidation,
     handleAddTranslation,
     handleEditTranslation,
-    handleDeleteTranslation,
+    deleteTranslationValue,
     filteredTranslations,
     categories,
   } = useTranslationManager(translationService);
@@ -115,10 +119,6 @@ export function TranslationManager() {
     return () => window.clearTimeout(timer);
   }, [errorMessage]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [searchTerm, selectedCategory, selectedLanguage, activeTab]);
-
   const translationKeysMap = useMemo(() => {
     return new Map(translationKeys.map((entry) => [entry.key, entry.category]));
   }, [translationKeys]);
@@ -157,25 +157,19 @@ export function TranslationManager() {
     return entries
       .filter(({ key }) => {
         const matchesSearch = key.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesCategory = selectedCategory === 'all' || key.startsWith(selectedCategory);
+        const matchesCategory = selectedCategory === 'all' || (translationKeysMap.get(key) ?? key.split('.')[0]) === selectedCategory;
         return matchesSearch && matchesCategory;
       })
       .sort((a, b) => a.key.localeCompare(b.key));
   }, [searchTerm, selectedCategory, translationKeys, translationKeysMap, translationService.translations]);
 
-  const totalTranslations = activeTab === 'all'
-    ? filteredTranslations.length
-    : missingTranslations.length;
-  const totalPages = Math.max(1, Math.ceil(totalTranslations / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const paginatedTranslations = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredTranslations.slice(start, start + pageSize);
-  }, [filteredTranslations, currentPage, pageSize]);
-  const paginatedMissingTranslations = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return missingTranslations.slice(start, start + pageSize);
-  }, [missingTranslations, currentPage, pageSize]);
+  const pagination = usePagination<(typeof filteredTranslations)[number] | MissingTranslationItem>(
+    activeTab === 'all' ? filteredTranslations : missingTranslations, 20);
+  const { page: currentPage, size: pageSize, total: totalTranslations, setPage } = pagination;
+  useEffect(() => { setPage(1); }, [searchTerm, selectedCategory, selectedLanguage, activeTab, setPage]);
+  const start = (currentPage - 1) * pageSize;
+  const paginatedTranslations = filteredTranslations.slice(start, start + pageSize);
+  const paginatedMissingTranslations = missingTranslations.slice(start, start + pageSize);
 
   const handleSaveMissing = async (key: string, language: 'en' | 'ru' | 'am') => {
     const draftValue = missingDrafts[key]?.[language]?.trim() ?? '';
@@ -314,7 +308,7 @@ export function TranslationManager() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-[length:var(--font-600)] font-semibold text-[var(--text)]">
+        <h2 ref={deletion.heading} tabIndex={-1} className="text-[length:var(--font-600)] font-semibold text-[var(--text)]">
           <TranslationText translationKey="admin.translations.title" as="span" shimmerWidth="250px" />
         </h2>
       </div>
@@ -414,20 +408,8 @@ export function TranslationManager() {
       {/* Search and Filter Controls */}
       <div className="flex flex-col sm:flex-row gap-[var(--space-16)] mb-6">
         <div className="flex-1">
-          <div className="relative">
-            <Search aria-hidden="true" className="absolute left-[var(--space-12)] top-1/2 transform -translate-y-1/2 h-[var(--space-16)] w-[var(--space-16)] text-[var(--text-muted)]" />
-            <VisuallyHidden>
-              <label htmlFor={searchInputId}>{t('settings.searchPlaceholder')}</label>
-            </VisuallyHidden>
-            <input
-              type="text"
-              id={searchInputId}
-              placeholder={t('settings.searchPlaceholder')}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="field pl-[var(--space-32)] pr-[var(--space-16)]"
-            />
-          </div>
+          <SearchField label={t('settings.searchPlaceholder')} value={searchTerm}
+            onChange={setSearchTerm} count={totalTranslations} />
         </div>
         
         <div className="flex gap-[var(--space-8)]">
@@ -480,6 +462,7 @@ export function TranslationManager() {
         </button>
       </div>
 
+      <AdminDeletion deletion={deletion} />
       {/* Translation Table */}
       <div role="tabpanel" id={panelAllId} aria-labelledby={tabAllId} hidden={activeTab !== 'all'}>
         {activeTab === 'all' && (
@@ -487,7 +470,7 @@ export function TranslationManager() {
             <TranslationTable
               translations={paginatedTranslations}
               onEdit={handleEditTranslation}
-              onDelete={handleDeleteTranslation}
+              onDelete={key => deletion.ask(key, () => deleteTranslationValue(key))}
             />
           </div>
         )}
@@ -495,6 +478,7 @@ export function TranslationManager() {
       <div role="tabpanel" id={panelMissingId} aria-labelledby={tabMissingId} hidden={activeTab !== 'missing'}>
         {activeTab === 'missing' && (
           <div className="bg-[var(--surface)] rounded-[var(--radius-md)] border border-[var(--border)] overflow-hidden" aria-busy={translationService.isLoading}>
+              <div className="admin-list-scroll" tabIndex={0} role="region" aria-label={t('settings.missingTranslations')}>
               <table className="w-full table-fixed">
                 <caption className="text-left px-[var(--space-16)] py-[var(--space-12)] text-[length:var(--font-100)] text-[var(--text-muted)]">
                   {t('settings.missingTranslations')}
@@ -604,37 +588,12 @@ export function TranslationManager() {
                   )}
                 </tbody>
               </table>
+              </div>
           </div>
         )}
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-[var(--space-12)] mt-[var(--space-16)]">
-        <p className="text-[length:var(--font-100)] text-[var(--text-muted)]" role="status" aria-live="polite">
-          Showing {totalTranslations === 0 ? 0 : (currentPage - 1) * pageSize + 1}-
-          {Math.min(currentPage * pageSize, totalTranslations)} of {totalTranslations}
-        </p>
-        <div className="flex items-center gap-[var(--space-8)]">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            disabled={currentPage === 1}
-          >
-            Prev
-          </button>
-          <span className="text-[length:var(--font-100)] text-[var(--text-muted)]">
-            {currentPage} / {totalPages}
-          </span>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            disabled={currentPage === totalPages}
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <Pagination {...pagination} />
 
       {/* Modals */}
       {showEditor && (

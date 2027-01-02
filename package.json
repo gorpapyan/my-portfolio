@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
     "test:unit": "vitest run src --environment jsdom --globals",
-    "test:tokens": "node scripts/verify-design-tokens.mjs",
+    "test:tokens": "node scripts/fresh-lime.mjs --check && node scripts/verify-design-tokens.mjs",
     "test:ui": "playwright test",
     "preview": "vite preview",
     "build": "vite build && node --test scripts/static-route-entries.test.mjs",

@@ -1,0 +1,233 @@
+/* Generated from fresh-lime.json. Run node scripts/fresh-lime.mjs to update. */
+
+[data-fl] {
+  --fl-canvas: #080908;
+  --color-canvas: var(--fl-canvas);
+  --fl-surface: #151615;
+  --color-surface: var(--fl-surface);
+  --fl-bg-card: #202220;
+  --color-bg-card: var(--fl-bg-card);
+  --fl-divider: #353735;
+  --color-divider: var(--fl-divider);
+  --fl-field-edge: #898D89;
+  --color-field-edge: var(--fl-field-edge);
+  --fl-text: #F7F8F4;
+  --color-text: var(--fl-text);
+  --fl-muted: #B9BDB7;
+  --color-muted: var(--fl-muted);
+  --fl-accent: #BBF451;
+  --color-accent: var(--fl-accent);
+  --fl-action-ink: #0B1006;
+  --color-action-ink: var(--fl-action-ink);
+  --fl-action-hover: #D2FF85;
+  --color-action-hover: var(--fl-action-hover);
+  --fl-action-pressed: #9FD337;
+  --color-action-pressed: var(--fl-action-pressed);
+  --fl-focus: #D8E7FF;
+  --color-focus: var(--fl-focus);
+  --fl-success: #74E1BA;
+  --color-success: var(--fl-success);
+  --fl-error: #FF9993;
+  --color-error: var(--fl-error);
+  --fl-warning: #FFD180;
+  --color-warning: var(--fl-warning);
+  --fl-info: #A2D2FF;
+  --color-info: var(--fl-info);
+  --fl-comparison: #CDBAFF;
+  --color-comparison: var(--fl-comparison);
+  --bg: var(--color-canvas);
+  --surface: var(--color-surface);
+  --bg-elevated: var(--color-bg-card);
+  --surface-strong: var(--color-bg-card);
+  --border: var(--color-divider);
+  --text: var(--color-text);
+  --text-muted: var(--color-muted);
+  --ink: var(--color-action-ink);
+  --accent: 187 244 81;
+  --accent-strong: 210 255 133;
+  --accent-ink: 11 16 6;
+  --space-0: 0rem;
+  --space-2: 0.125rem;
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --button-height: 3rem;
+  --size-tap: 2.75rem;
+  --compact-height: 2.75rem;
+  --button-pad: 1rem;
+  --compact-pad: 0.75rem;
+  --button-gap: 0.5rem;
+  --icon: 1.25rem;
+  --icon-small: 1rem;
+  --input-height: 3rem;
+  --input-pad: 0.75rem;
+  --textarea-min: 7.5rem;
+  --label-gap: 0.5rem;
+  --field-gap: 1rem;
+  --nav-item-min: 2.75rem;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+  --modal-max: 520px;
+  --reader-max: 820px;
+  --page-max: 1184px;
+  --rail-width: 15rem;
+  --sheet-grip: 2rem;
+  --switch-width: 2.75rem;
+  --switch-height: 1.5rem;
+  --check-size: 1.25rem;
+  --toast-max: 400px;
+  --savebar-min: 4.5rem;
+  --measure: 62ch;
+  --motion-fast: 150ms;
+  --motion-regular: 200ms;
+  --ease: cubic-bezier(.2,0,0,1);
+  --font-display: "Space Grotesk", Manrope, "Noto Sans Armenian", "Mshtakan", system-ui, sans-serif;
+  --font-sans: Manrope, "Noto Sans Armenian", "Mshtakan", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --type-display-family: var(--font-display);
+  --type-display-weight: 700;
+  --type-display-tracking: -0.045em;
+  --type-title-family: var(--font-display);
+  --type-title-weight: 700;
+  --type-title-tracking: -0.035em;
+  --type-section-family: var(--font-display);
+  --type-section-weight: 650;
+  --type-section-tracking: -0.025em;
+  --type-subhead-family: var(--font-display);
+  --type-subhead-weight: 650;
+  --type-subhead-tracking: -0.02em;
+  --type-body-family: var(--font-sans);
+  --type-body-weight: 500;
+  --type-body-tracking: 0em;
+  --type-control-family: var(--font-sans);
+  --type-control-weight: 700;
+  --type-control-tracking: 0em;
+  --type-meta-family: var(--font-sans);
+  --type-meta-weight: 600;
+  --type-meta-tracking: 0em;
+  --type-code-family: var(--font-mono);
+  --type-code-weight: 400;
+  --type-code-tracking: 0em;
+  --button-radius: var(--radius-md);
+  --input-radius: var(--radius-sm);
+  --panel-radius: var(--radius-lg);
+  --modal-radius: var(--radius-lg);
+  --button-fill: var(--color-accent);
+  --button-label: var(--color-action-ink);
+  --button-hover: var(--color-action-hover);
+  --button-down: var(--color-action-pressed);
+  --input-border: var(--color-field-edge);
+  --panel-fill: var(--color-surface);
+  --disabled-fill: var(--color-bg-card);
+  --disabled-text: var(--color-muted);
+  --focus-color: var(--color-focus);
+  --font-body: var(--type-body-size);
+  --edge: var(--page-inset);
+  --gutter: var(--section-space);
+  --ring: var(--focus-width) solid var(--focus-color);
+  --grid-columns: 12;
+  --grid-gap: 1.5rem;
+  --page-inset: 64px;
+  --section-space: 4rem;
+  --panel-pad: 1.5rem;
+  --header-height: 4.75rem;
+  --row-min: 4rem;
+  --type-display-size: 5rem;
+  --type-display-leading: 1.1;
+  --type-title-size: 3.5rem;
+  --type-title-leading: 1.142857;
+  --type-section-size: 2rem;
+  --type-section-leading: 1.25;
+  --type-subhead-size: 1.5rem;
+  --type-subhead-leading: 1.333333;
+  --type-body-size: 1.125rem;
+  --type-body-leading: 1.555556;
+  --type-control-size: 1rem;
+  --type-control-leading: 1.5;
+  --type-meta-size: 0.875rem;
+  --type-meta-leading: 1.428571;
+  --type-code-size: 0.875rem;
+  --type-code-leading: 1.571429;
+}
+
+@media (max-width: 1100px) {
+  [data-fl] {
+    --grid-columns: 8;
+    --grid-gap: 1rem;
+    --page-inset: 32px;
+    --section-space: 3rem;
+    --panel-pad: 1.25rem;
+    --header-height: 4.25rem;
+    --row-min: 3.5rem;
+    --type-display-size: 3.75rem;
+    --type-display-leading: 1.133333;
+    --type-title-size: 2.75rem;
+    --type-title-leading: 1.181818;
+    --type-section-size: 1.75rem;
+    --type-section-leading: 1.285714;
+    --type-subhead-size: 1.375rem;
+    --type-subhead-leading: 1.363636;
+    --type-body-size: 1.0625rem;
+    --type-body-leading: 1.529412;
+    --type-control-size: 1rem;
+    --type-control-leading: 1.5;
+    --type-meta-size: 0.875rem;
+    --type-meta-leading: 1.428571;
+    --type-code-size: 0.875rem;
+    --type-code-leading: 1.571429;
+  }
+}
+
+@media (max-width: 620px) {
+  [data-fl] {
+    --grid-columns: 4;
+    --grid-gap: 0.75rem;
+    --page-inset: 16px;
+    --section-space: 2rem;
+    --panel-pad: 1rem;
+    --header-height: 3.75rem;
+    --row-min: 3rem;
+    --type-display-size: 2.75rem;
+    --type-display-leading: 1.181818;
+    --type-title-size: 2.125rem;
+    --type-title-leading: 1.235294;
+    --type-section-size: 1.5rem;
+    --type-section-leading: 1.333333;
+    --type-subhead-size: 1.25rem;
+    --type-subhead-leading: 1.4;
+    --type-body-size: 1rem;
+    --type-body-leading: 1.5;
+    --type-control-size: 1rem;
+    --type-control-leading: 1.5;
+    --type-meta-size: 0.875rem;
+    --type-meta-leading: 1.428571;
+    --type-code-size: 0.875rem;
+    --type-code-leading: 1.571429;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fl] {
+    --motion-fast: 0ms;
+    --motion-regular: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-fl] {
+    --focus-color: Highlight;
+    --input-border: CanvasText;
+    --button-fill: ButtonFace;
+    --button-label: ButtonText;
+    --disabled-text: GrayText;
+  }
+}

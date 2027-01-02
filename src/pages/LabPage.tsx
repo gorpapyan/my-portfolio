@@ -1,112 +1,175 @@
-import { useState } from 'react';
-import { ArrowUpRight, ArrowRight, Play } from 'lucide-react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight, ChevronDown, Copy, Cpu, FileCode2, ListChecks, Play } from 'lucide-react';
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import type { PublicFeatureFlags } from '../lib/services/usePublicFeatureFlags';
+import { LabExperiment } from '../components/LabExperiment';
 import { LabEvidence } from '../components/LabEvidence';
 import { LabDashboard } from '../components/LabDashboard';
-import { labRepo } from '../content/studies';
+import { Button } from '../components/shared/Button';
 import mountainTests from '../../tests/khustup.spec.ts?raw';
 import portfolioTests from '../../tests/portfolio.spec.ts?raw';
 
-function Replay() {
+const sections = [
+  ['experiment', 'experiment'], ['recorded', 'reports'], ['workflow', 'workflows'], ['inspect', 'browser'],
+] as const;
+
+function LabNavigation() {
   const { t } = useLanguage();
-  const [duplicate, setDuplicate] = useState(false);
-  const responses = [42, 42];
-  const stored = duplicate ? [42, 43] : [42];
-  return (
-    <section className="replay">
-      <div>
-        <div className="kicker">{t('portfolio.sim')}</div>
-        <h2>{t('portfolio.labTeaser')}</h2>
-        <p>{t('portfolio.simInfo')}</p>
-        <label>
-          <input type="checkbox" checked={duplicate} onChange={event => setDuplicate(event.target.checked)} />
-          {t('portfolio.try')}
-        </label>
-      </div>
-      <div className="checks" aria-live="polite">
-        <div>POST /orders <span>#{responses[0]}</span></div>
-        <div>POST /orders <span>#{responses[1]}</span></div>
-        <div>{t('portfolio.rows')} <span>{stored.map(id => '#' + id).join(', ')}</span></div>
-        <div>API · first.id === retry.id <strong>{t(responses[0] === responses[1] ? 'portfolio.pass' : 'portfolio.fail')}</strong></div>
-        <div>SQL · COUNT(*) = 1 <strong className={stored.length === 1 ? '' : 'failure'}>{t(stored.length === 1 ? 'portfolio.pass' : 'portfolio.fail')}</strong></div>
-      </div>
-    </section>
-  );
+  const [active, setActive] = useState<string>('experiment');
+  useEffect(() => {
+    function update() {
+      const current = sections.filter(([id]) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= 180);
+      setActive(current[current.length - 1]?.[0] ?? 'experiment');
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+  return <nav className="lab-nav" aria-label={t('portfolio.lab')}>
+    {sections.map(([id, key]) => (
+      <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}
+        onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+          const target = document.getElementById(id);
+          if (!target) return;
+          event.preventDefault();
+          target.focus({ preventScroll: true });
+          target.scrollIntoView();
+        }}>
+        {t('portfolio.lab.' + key)}
+      </a>
+    ))}
+  </nav>;
+}
+
+const examples = [
+  ['portfolio.lab.commands', 'npm run dev\nnpm run test:ui -- tests/khustup.spec.ts tests/portfolio.spec.ts'],
+  ['portfolio.labTests', portfolioTests], ['portfolio.modelTests', mountainTests],
+];
+
+function Example({ label, source }: { label: string; source: string }) {
+  const { t } = useLanguage();
+  const code = useRef<HTMLElement>(null);
+  const [message, setMessage] = useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(source);
+      setMessage('portfolio.copied');
+    } catch {
+      if (!code.current) return;
+      window.getSelection()?.selectAllChildren(code.current);
+      setMessage('portfolio.lab.copyFailed');
+    }
+  }
+  return <details onToggle={event => { if (!event.currentTarget.open) setMessage(''); }}>
+    <summary><FileCode2 size={18} aria-hidden />{t(label)}<ChevronDown size={18} aria-hidden /></summary>
+    <div className="lab-between">
+      <span role="status">{message && t(message)}</span>
+      <button className="text-link" type="button" onClick={copy}><Copy size={16} aria-hidden />{t('portfolio.copy')}</button>
+    </div>
+    <pre tabIndex={0} aria-label={t(label)}><code ref={code}>{source}</code></pre>
+  </details>;
 }
 
 function PageChecks() {
   const { language, t } = useLanguage();
-  const [results, setResults] = useState<Record<string, boolean>>();
+  const [results, setResults] = useState<{ checks: Record<string, boolean>; width: number; loadMs?: number }>();
+  const [resized, setResized] = useState(false);
 
-  const [loadMs, setLoadMs] = useState<number>();
+  useEffect(() => {
+    function invalidate() {
+      if (results && results.width !== window.innerWidth) {
+        setResults(undefined);
+        setResized(true);
+      }
+    }
+    window.addEventListener('resize', invalidate);
+    return () => window.removeEventListener('resize', invalidate);
+  }, [results]);
+
   function run() {
     const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    if (entry && entry.loadEventEnd > 0) setLoadMs(Math.round(entry.loadEventEnd));
     const root = document.documentElement;
     const main = document.querySelector('main#main-content');
     const headings = document.querySelectorAll('h1');
+    setResized(false);
     setResults({
-      pageLang: root.lang === (language === 'am' ? 'hy' : language),
-      pageHeading: headings.length === 1 && headings[0].textContent?.trim() === t('portfolio.lab'),
-      pageSkip: !!main?.matches('[tabindex="-1"]') && !!document.querySelector('a[href="#main-content"]'),
-      pageWidth: root.scrollWidth <= root.clientWidth,
+      width: window.innerWidth,
+      loadMs: entry?.loadEventEnd ? Math.round(entry.loadEventEnd) : undefined,
+      checks: {
+        pageLang: root.lang === (language === 'am' ? 'hy' : language),
+        pageHeading: headings.length === 1 && headings[0].textContent?.trim() === t('portfolio.lab'),
+        pageSkip: !!main?.matches('[tabindex="-1"]') && !!document.querySelector('a[href="#main-content"]'),
+        pageWidth: root.scrollWidth <= root.clientWidth,
+      },
     });
   }
 
   return (
-    <div className="page-checks">
-      <button type="button" className="action" onClick={run} aria-controls="check-results">
-        <Play size={16} aria-hidden="true" />{t('portfolio.runChecks')}
-      </button>
-      <div id="check-results" aria-live="polite" aria-atomic="true">
-        {loadMs !== undefined && <p>{t('portfolio.loadTime')} · {loadMs} ms</p>}
-        {results && <div className="checks">
-          {Object.entries(results).map(([key, passed]) => (
-            <div key={key}>
-              <span>{t('portfolio.' + key)}</span>
-              <strong className={passed ? '' : 'failure'}>{t(passed ? 'portfolio.pass' : 'portfolio.fail')}</strong>
+    <section id="inspect" tabIndex={-1} className="lab-section">
+      <div className="page-checks">
+        <div>
+          <div className="kicker"><ListChecks size={18} aria-hidden />{t('portfolio.lab.browser')}</div>
+          <h2>{t('portfolio.lab.browserTitle')}</h2>
+          <p>{t('portfolio.lab.browserHint')}</p>
+          <Button onClick={run} aria-controls="check-results"><Play size={16} aria-hidden />{t('portfolio.runChecks')}</Button>
+        </div>
+        <div id="check-results" role="status" aria-atomic="true">
+          {results ? <>
+            <div className="lab-between">
+              <b>{Object.values(results.checks).filter(Boolean).length} / 4 · {t('portfolio.passed')}</b>
+              <code>{results.width} px</code>
             </div>
-          ))}
-        </div>}
+            {Object.entries(results.checks).map(([key, passed]) => (
+              <div className="lab-check" key={key}>
+                <span>{t('portfolio.' + key)}</span>
+                <strong className={passed ? 'success' : 'failure'}>{t(passed ? 'portfolio.pass' : 'portfolio.fail')}</strong>
+              </div>
+            ))}
+            {results.loadMs !== undefined && <p>{t('portfolio.loadTime')} · {results.loadMs} ms</p>}
+          </> : <p>{t(resized ? 'portfolio.lab.changedWidth' : 'portfolio.lab.ready')}</p>}
+        </div>
       </div>
-    </div>
+      <h3>{t('portfolio.siteTests')}</h3>
+      <p>{t('portfolio.suite')}</p>
+      {examples.map(([label, source]) => <Example key={label} label={label} source={source} />)}
+    </section>
   );
 }
 
 export function LabPage() {
   const { t, language } = useLanguage();
+  const { state } = useLocation();
   const { isFeatureEnabled } = useOutletContext<PublicFeatureFlags>();
+  const work = isFeatureEnabled('work_section');
   return (
-    <div className="wrap page">
-      <h1>{t('portfolio.lab')}</h1>
-      <p className="lede">{t('portfolio.labOverview')}</p>
-      <Replay />
-      {isFeatureEnabled('work_section') && <Link className="text-link" to="/work/checkout">{t('portfolio.read')} <ArrowRight size={17} /></Link>}
+    <div className="wrap page qa-lab">
+      <div className="lab-title">
+        <h1>{t('portfolio.lab')}</h1>
+        <p>{t('portfolio.labOverview')}</p>
+      </div>
+      <LabNavigation />
+      <LabExperiment />
+      <div className="lab-between lab-links">
+        {work && <Link className="text-link" to="/work/checkout" state={{ workKey: state?.workKey, fromLab: true }}>
+          {t(state?.fromCheckout ? 'portfolio.lab.backCase' : 'portfolio.lab.readCase')}<ArrowRight size={17} aria-hidden />
+        </Link>}
+        <span><Cpu size={16} aria-hidden />{t('portfolio.lab.simulated')}</span>
+      </div>
       <LabEvidence />
-      <section className="band">
-        <div className="kicker">Quality Engineering Lab</div>
-        <h2>{t('portfolio.snapshot')}</h2>
-        <p>{t('portfolio.results')}</p>
-        <div className="actions">
-          <a className="action" href={labRepo + '/actions/runs/50286265475'}>{t('portfolio.snapshotLink')} <ArrowUpRight size={17}/></a>
-          <a className="text-link" href={labRepo}>{t('portfolio.source')} <ArrowUpRight size={17} /></a>
-        </div>
-      </section>
       <LabDashboard />
-      <section className="band">
-        <h2>{t('portfolio.siteTests')}</h2>
-        <PageChecks key={language} />
-        <p>{t('portfolio.suite')}</p>
-        <pre><code>npm run dev{ '\n' }npm run test:ui -- tests/khustup.spec.ts tests/portfolio.spec.ts</code></pre>
-        {[[ 'portfolio.modelTests', mountainTests ], [ 'portfolio.labTests', portfolioTests ]].map(([label, source]) => (
-          <details key={label}>
-            <summary>{t(label)}</summary>
-            <pre tabIndex={0}><code>{source}</code></pre>
-          </details>
-        ))}
-      </section>
+      <PageChecks key={language} />
+      <div className="lab-between lab-end">
+        {work && <Link className="text-link" to="/work" state={{ workKey: state?.workKey }}>
+          {t('portfolio.all')}<ArrowRight size={17} aria-hidden />
+        </Link>}
+        <Link className="text-link" to="/contact">{t('nav.contact')}<ArrowUpRight size={17} aria-hidden /></Link>
+      </div>
     </div>
   );
 }

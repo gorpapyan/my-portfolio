@@ -15,7 +15,9 @@ const mdPath = join(outDir, "CV.md");
 writeFileSync(mdPath, markdown, "utf8");
 console.log(`Generated ${mdPath}`);
 
-await maybeGeneratePdf(markdown, join(outDir, "CV.pdf"));
+if (!process.argv.includes("--markdown-only")) {
+  await maybeGeneratePdf(markdown, join(outDir, "CV.pdf"));
+}
 
 
 async function maybeGeneratePdf(markdown: string, outPath: string) {

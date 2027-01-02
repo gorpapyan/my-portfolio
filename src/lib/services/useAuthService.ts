@@ -24,10 +24,8 @@ export function useAuthService() {
       setUser(data.user);
       return data.user;
     } catch (err) {
-      console.error('Error signing in:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Failed to sign in';
-      setError(errorMessage);
-      throw new Error(errorMessage);
+      setError('Failed to sign in');
+      throw err;
     } finally {
       setIsLoading(false);
     }

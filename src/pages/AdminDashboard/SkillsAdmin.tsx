@@ -1,3 +1,8 @@
+import { IconButton } from '../../components/shared/Button';
+import { AdminDeletion } from './AdminDeletion';
+import { useAdminDeletion } from './useAdminDeletion';
+import { CollectionTools, NoMatches, Pagination } from './Collection';
+import { useSearchableRows } from './collectionState';
 import { Edit, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useSkillService } from '../../lib/services/useSkillService';
@@ -55,9 +60,6 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
       order_index: 0
     },
     language: activeLanguage,
-    confirmDeleteKey: 'admin.skills.confirm.delete',
-    deleteErrorKey: 'admin.skills.error.deleteFailed',
-    t
   });
 
   const iconOptions = [
@@ -65,17 +67,21 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
     'Bug', 'Globe', 'Lightbulb', 'Smartphone', 'Table'
   ];
 
-  if (isLoading) {
+  const deletion = useAdminDeletion();
+  const rows = useSearchableRows(skills, skill => [skill.title,skill.description].join(" "));
+  if (isLoading && !deletion.choice) {
     return <AdminLoadingState />;
   }
 
   return (
     <div>
       <AdminHeader
+        headingRef={deletion.heading}
         title={<TranslationText translationKey="admin.skills.title" as="span" shimmerWidth="180px" />}
         onClose={onClose}
       />
 
+      <AdminDeletion deletion={deletion} />
       {showEditor ? (
         <form onSubmit={handleSubmit} className="space-y-4">
           <LanguageSelector
@@ -147,8 +153,10 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
             addButtonLabel={t('admin.skills.addSkill')}
           />
 
+          <CollectionTools query={rows.query} change={rows.change} count={rows.page.total} />
+          {!rows.page.total && <NoMatches clear={rows.query ? () => rows.change('') : undefined} />}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {skills.map((skill) => {
+            {rows.page.rows.map((skill) => {
               const IconComponent = getIcon(skill.icon);
               return (
                 <div key={skill.id} className="p-4 bg-[var(--surface)] rounded-[var(--radius-md)] border border-[var(--border)]">
@@ -160,18 +168,14 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
                       <h4 className="text-[length:var(--font-400)] font-medium text-[var(--text)]">{skill.title}</h4>
                     </div>
                     <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleEdit(skill)}
-                        className="p-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-                      >
-                        <Edit className="h-3 w-3" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(skill.id)}
-                        className="p-1 text-[var(--text-muted)] hover:text-red-400 transition-colors"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
+                      <IconButton
+                        aria-label={t('controls.edit') + ' ' + skill.title}
+                      onClick={() => handleEdit(skill)}
+                        ><Edit aria-hidden /></IconButton>
+                      <IconButton
+                        aria-label={t('controls.delete') + ' ' + skill.title}
+                      onClick={() => deletion.ask(skill.title, () => handleDelete(skill.id))}
+                        ><Trash2 aria-hidden /></IconButton>
                     </div>
                   </div>
                   
@@ -198,10 +202,9 @@ export function SkillsAdmin({ onClose }: SkillsAdminProps) {
               );
             })}
           </div>
+          <Pagination {...rows.page} />
         </>
       )}
     </div>
   );
 }
-
-

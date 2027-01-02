@@ -3,6 +3,9 @@ import { jsPDF } from 'jspdf';
 // A compact English version for when the hosted document is unavailable.
 export function portfolioCV() {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  // Fixed edition metadata keeps reviewed bytes stable across devices and time zones.
+  doc.setCreationDate("D:20261231000000+00'00'");
+  doc.setFileId('9A1CBF65CFA14C40B775E4DF12079AEB');
   doc.setProperties({ title: 'Gor Papyan | QA Automation Engineer', author: 'Gor Papyan' });
   let y = 62;
   function line(text: string, size = 11, bold = false, color = '#203344') {

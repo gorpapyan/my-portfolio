@@ -29,8 +29,8 @@ for (const [language, html, role, checkoutCta] of [
       await page.setViewportSize({ width, height: 850 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(base);
-      await page.locator('button[aria-controls="site-nav"]').click();
-      await page.locator('header select').selectOption(language);
+      if (width <= 1100) await page.locator('button[aria-controls="site-nav"]').click();
+      await page.locator(width <= 1100 ? '#site-nav select' : 'header select').selectOption(language);
       await page.keyboard.press('Escape');
       await expect(page.locator('html')).toHaveAttribute('lang', html);
       await expect(page.getByText(role, { exact: true })).toBeVisible();
@@ -39,8 +39,9 @@ for (const [language, html, role, checkoutCta] of [
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       };
       const navigate = async (path: string) => {
-        await page.locator('button[aria-controls="site-nav"]').click();
-        await page.locator(`nav a[href="${base}${path}"]`).click();
+        if (width <= 1100) await page.locator('button[aria-controls="site-nav"]').click();
+        const scope = width <= 1100 ? '#site-nav' : 'header';
+        await page.locator(`${scope} a[href="${base}${path}"]`).click();
         await expect(page.locator('main h1')).toBeVisible();
         await checkLayout();
       };
@@ -58,9 +59,10 @@ for (const [language, html, role, checkoutCta] of [
       await expect(page.locator('#check-results strong')).toHaveCount(4);
       await expect(page.locator('#check-results .failure')).toHaveCount(0);
       await checkLayout();
-      await page.getByRole('checkbox').press('Space');
+      await page.locator('.replay input[name="sql"]').press('Space');
+      await page.locator('button[aria-controls="lab-trace"]').click();
       await expect(page.locator('main strong.failure')).toBeVisible();
-      await page.locator('summary').first().click();
+      await page.locator('#inspect summary').last().click();
       await expect(page.locator('details[open] code')).toContainText('Khustup');
       await navigate('blog');
       await page.getByText('Fixture article').click();
@@ -89,20 +91,18 @@ test('the QA Lab detects a broken skip link and recovers on rerun', async ({ pag
   await expect(page.locator('#check-results strong')).toHaveText(['Pass', 'Pass', 'Pass', 'Pass']);
 });
 
-test('CV fallback creates a nonempty PDF', async ({ page }) => {
+test('CV fallback requires a separate choice after the hosted request fails', async ({ page }) => {
   await fixtures(page);
+  let downloads = 0;
+  page.on('download', () => downloads++);
   await page.goto(base);
-  await page.locator('button[aria-controls="site-nav"]').click();
-  const file = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download CV' }).click();
-  const download = await file;
-  expect(download.suggestedFilename()).toBe('Gor_Papyan_CV.pdf');
-  const stream = await download.createReadStream();
-  const chunks = [];
-  for await (const chunk of stream) chunks.push(chunk);
-  const bytes = Buffer.concat(chunks);
-  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
-  expect(bytes.length).toBeGreaterThan(1000);
+  const cv = page.getByRole('banner').getByRole('button', { name: 'Download CV' });
+  await cv.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'CV unavailable' });
+  await expect(dialog.getByRole('alert')).toContainText('published CV is unavailable');
+  await dialog.getByRole('button', { name: 'Cancel' }).press('Enter');
+  await expect(cv).toBeFocused();
+  expect(downloads).toBe(0);
 });
 
 test('disabled sections are hidden and deep links are gated', async ({ page }) => {
@@ -111,9 +111,9 @@ test('disabled sections are hidden and deep links are gated', async ({ page }) =
   await expect(page.locator('header select, nav a[href$="/blog"], nav a[href$="/work"]')).toHaveCount(0);
   await expect(page.getByText('Selected work')).toHaveCount(0);
   await expect(page.locator('.intro a[href$="/work/checkout"]')).toHaveCount(0);
-  for (const path of ['work/ai', 'blog/fixture']) {
+  for (const [path, title] of [['work/ai', 'Work is unavailable'], ['blog/fixture', 'Notes are unavailable']]) {
     await page.goto(base + path);
-    await expect(page.getByText('This section is unavailable.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   }
 });
 
@@ -140,8 +140,8 @@ test('a valid message is acknowledged with both external writes mocked', async (
   await page.getByLabel('Email', { exact: true }).fill('sample@example.test');
   await page.getByLabel('Message', { exact: true }).fill('A local contact form test.');
   await page.getByRole('button', { name: 'Send Message' }).click();
-  await expect(page.getByRole('status')).toContainText('Thank you');
-  expect([sends, logged]).toEqual([1, 1]);
+  await expect(page.locator('.contact-form').getByRole('status')).toContainText('Thank you');
+  await expect.poll(() => [sends, logged]).toEqual([1, 1]);
 });
 
 test('all studies expose their own public evidence', async ({ page }) => {

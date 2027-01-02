@@ -17,7 +17,7 @@ for (const [locale, heading, roleLabel, offlineLabel] of [
     });
     await page.goto('/my-portfolio/work/');
     await page.locator('button[aria-controls="site-nav"]').click();
-    await page.locator('header select').selectOption(locale);
+    await page.locator('#site-nav select').selectOption(locale);
     await expect(page.locator('html')).toHaveAttribute('lang', heading);
     const cards = page.locator('.studies .study');
     await expect(cards).toHaveCount(4);

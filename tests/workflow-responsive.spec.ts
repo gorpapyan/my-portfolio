@@ -14,7 +14,7 @@ const runs = Array.from({ length: runCount }, (_, index) => ({
 }));
 
 for (const width of [320, 375, 768, 1024, 1440]) {
-  test(`workflow cards retain full chronological tap targets at ${width}px`, async ({ page }) => {
+  test(`workflow cards retain full chronological tap targets at ${width}px`, async ({ page, browserName }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('**/rest/v1/**', route => route.fulfill({ json: [] }));
@@ -45,7 +45,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
       }
       if (width === 1440) expect(new Set(layout.map(box => box.y)).size).toBe(1);
       await links.first().focus();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
       await expect(links.nth(1)).toBeFocused();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

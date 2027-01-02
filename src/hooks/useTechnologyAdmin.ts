@@ -83,7 +83,7 @@ export interface TechnologyAdminData {
   detailErrors: Record<string, string>;
   technologiesWithDetails: Array<{ technology: Technology; detail: TechnologyDetail | undefined }>;
   handleEdit: (technology: Technology) => void;
-  handleDelete: (id: string, confirmPrompt: string) => Promise<void>;
+  handleDelete: (id: string) => Promise<void>;
   handleSubmit: (event: React.FormEvent) => Promise<void>;
   resetForm: () => void;
 }
@@ -202,11 +202,7 @@ export function useTechnologyAdmin(
     setShowEditor(true);
   }, [detailsMap]);
 
-  const handleDelete = useCallback(async (id: string, confirmPrompt: string) => {
-    if (!confirm(confirmPrompt)) {
-      return;
-    }
-
+  const handleDelete = useCallback(async (id: string) => {
     try {
       const { error } = await supabase
         .from('technologies')

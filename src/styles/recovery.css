@@ -1,0 +1,77 @@
+.portfolio .recovery-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-block-size: min(72svh, 45rem);
+  gap: var(--space-16);
+  padding-block: var(--gutter);
+  text-align: center;
+}
+.portfolio .recovery-page .lede { max-width: 52ch; margin: 0; }
+.recovery-art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(100%, 28rem);
+  min-block-size: 8rem;
+  background: radial-gradient(ellipse, rgb(var(--accent) / .12), transparent 67%);
+}
+.portfolio .recovery-page h1 { margin-block: 0; }
+.recovery-art > span {
+  position: absolute;
+  inset-block-start: 0;
+  color: var(--color-accent);
+  opacity: .65;
+  font-size: clamp(5rem, 14vw, 10rem);
+  font-weight: 750;
+  letter-spacing: -.07em;
+  line-height: 1;
+}
+.recovery-art img {
+  position: relative;
+  margin-block-start: var(--space-24);
+  width: min(76%, 19rem);
+  height: auto;
+}
+.recovery-emblem {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-64) + var(--space-32));
+  height: calc(var(--space-64) + var(--space-32));
+  color: var(--color-accent);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8) var(--space-16);
+  margin-block-start: var(--space-8);
+}
+.recovery-actions :is(a,button), .recovery-extra a { min-block-size: var(--size-tap); }
+.recovery-actions .action { justify-content: center; }
+.recovery-actions svg, .recovery-extra svg { flex: none; }
+.recovery-loading [role="status"] { display: flex; justify-content: center; align-items: center; gap: var(--space-8); }
+.recovery-loading svg { flex: none; }
+.recovery-placeholder {
+  display: grid;
+  width: min(100%, 40rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+.recovery-placeholder span {
+  height: var(--space-64);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.recovery-placeholder span:first-child { grid-column: 1 / -1; }
+@media (max-width: 38.75rem) {
+  .portfolio .recovery-page { min-block-size: 65svh; padding-block: var(--space-32); }
+  .recovery-actions { flex-direction: column; }
+}

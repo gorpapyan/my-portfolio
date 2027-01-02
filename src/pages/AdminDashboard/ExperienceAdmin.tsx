@@ -1,3 +1,8 @@
+import { IconButton } from '../../components/shared/Button';
+import { AdminDeletion } from './AdminDeletion';
+import { useAdminDeletion } from './useAdminDeletion';
+import { CollectionTools, NoMatches, Pagination } from './Collection';
+import { useSearchableRows } from './collectionState';
 import { useState } from 'react';
 import { Edit, Trash2 } from 'lucide-react';
 import { useExperienceService } from '../../lib/services/useExperienceService';
@@ -54,9 +59,6 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
       order_index: 0
     },
     language: activeLanguage,
-    confirmDeleteKey: 'admin.experience.confirm.delete',
-    deleteErrorKey: 'admin.experience.error.deleteFailed',
-    t
   });
 
   // Custom state for achievements array management
@@ -84,17 +86,21 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
     setAchievementInput('');
   };
 
-  if (isLoading) {
+  const deletion = useAdminDeletion();
+  const rows = useSearchableRows(experiences, experience => [experience.role,experience.company].join(" "));
+  if (isLoading && !deletion.choice) {
     return <AdminLoadingState />;
   }
 
   return (
     <div>
       <AdminHeader
+        headingRef={deletion.heading}
         title={<TranslationText translationKey="admin.experience.title" as="span" shimmerWidth="230px" />}
         onClose={onClose}
       />
 
+      <AdminDeletion deletion={deletion} />
       {showEditor ? (
         <form onSubmit={handleSubmit} className="space-y-4">
           <LanguageSelector
@@ -204,8 +210,10 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
             addButtonLabel={t('admin.experience.addExperience')}
           />
 
+          <CollectionTools query={rows.query} change={rows.change} count={rows.page.total} />
+          {!rows.page.total && <NoMatches clear={rows.query ? () => rows.change('') : undefined} />}
           <div className="space-y-4">
-            {experiences.map((experience) => (
+            {rows.page.rows.map((experience) => (
               <div key={experience.id} className="p-4 bg-[var(--surface)] rounded-[var(--radius-md)] border border-[var(--border)]">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -226,23 +234,20 @@ export function ExperienceAdmin({ onClose }: ExperienceAdminProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
+                    <IconButton
+                      aria-label={t('controls.edit') + ' ' + experience.role}
                       onClick={() => handleEdit(experience)}
-                      className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(experience.id)}
-                      className="p-2 text-[var(--text-muted)] hover:text-red-400 transition-colors"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      ><Edit aria-hidden /></IconButton>
+                    <IconButton
+                      aria-label={t('controls.delete') + ' ' + experience.role}
+                      onClick={() => deletion.ask(experience.role, () => handleDelete(experience.id))}
+                      ><Trash2 aria-hidden /></IconButton>
                   </div>
                 </div>
               </div>
             ))}
           </div>
+          <Pagination {...rows.page} />
         </>
       )}
     </div>

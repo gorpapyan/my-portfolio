@@ -56,7 +56,7 @@ export function useBlogService(language: 'en' | 'ru' | 'am' = 'en'): BlogService
   const publicService = usePublicBlogPosts(language);
 
   // For admin operations, use the admin hook (English only for admin)
-  const adminService = useBlogAdmin();
+  const adminService = useBlogAdmin(false);
 
   // Combine both services
   // Use public service data (respects language parameter)

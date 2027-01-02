@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { supabase } from '../supabase';
 import { BlogPost, BlogPostInsert, BlogPostUpdate, BlogPostTranslationInsert } from '../../types/database.types';
 import { blogPostInsertSchema, blogPostUpdateSchema } from '../schemas/blogSchema';
-import { usePublicBlogPosts, type PublicBlogPostsService } from './usePublicBlogPosts';
+import { useAdminBlogPosts, type PublicBlogPostsService } from './usePublicBlogPosts';
 
 /**
  * BlogAdminService interface - full CRUD operations for blog administration
@@ -10,13 +10,13 @@ import { usePublicBlogPosts, type PublicBlogPostsService } from './usePublicBlog
  */
 export interface BlogAdminService extends PublicBlogPostsService {
   createBlogPost: (blogPost: BlogPostInsert, translations?: Omit<BlogPostTranslationInsert, 'blog_post_id'>[]) => Promise<void>;
-  updateBlogPost: (id: string, updates: BlogPostUpdate) => Promise<void>;
+  updateBlogPost: (id: string, updates: BlogPostUpdate, expectedRevision?: string) => Promise<void>;
   deleteBlogPost: (id: string) => Promise<void>;
 }
 
 /**
  * Admin hook for managing blog posts with full CRUD operations
- * Uses usePublicBlogPosts internally for reading, adds write operations
+ * Uses the draft-inclusive admin reader for reading, adds write operations
  *
  * Features:
  * - Full CRUD operations (Create, Read, Update, Delete)
@@ -43,9 +43,10 @@ export interface BlogAdminService extends PublicBlogPostsService {
  *
  * @returns {BlogAdminService} Service object with blog posts, state, and CRUD operations
  */
-export function useBlogAdmin(): BlogAdminService {
-  // Use public hook for reading (always fetch English for admin)
-  const publicService = usePublicBlogPosts('en');
+export class BlogEditConflict extends Error {}
+
+export function useBlogAdmin(includeDrafts = true): BlogAdminService {
+  const articleService = useAdminBlogPosts(includeDrafts);
 
   /**
    * Create a new blog post with translations
@@ -79,13 +80,13 @@ export function useBlogAdmin(): BlogAdminService {
         }
 
         // Refresh posts to include the new one
-        await publicService.refreshBlogPosts();
+        await articleService.refreshBlogPosts();
       } catch (err) {
         console.error('Error creating blog post:', err);
         throw err;
       }
     },
-    [publicService]
+    [articleService]
   );
 
   /**
@@ -95,28 +96,26 @@ export function useBlogAdmin(): BlogAdminService {
    * @param {BlogPostUpdate} updates - Updated blog post data (validated with Zod)
    */
   const updateBlogPost = useCallback(
-    async (id: string, updates: BlogPostUpdate) => {
+    async (id: string, updates: BlogPostUpdate, expectedRevision?: string) => {
       try {
         // Validate input
         const validatedData = blogPostUpdateSchema.parse(updates);
 
-        const { error } = await supabase
-          .from('blog_posts')
-          .update(validatedData)
-          .eq('id', id)
-          .select()
-          .single();
+        const query = supabase.from('blog_posts').update(validatedData).eq('id', id);
+        const { data, error } = await (expectedRevision ? query.eq('updated_at', expectedRevision) : query)
+          .select('id');
 
         if (error) throw error;
+        if (!data?.length) throw new BlogEditConflict();
 
         // Refresh to get updated data
-        await publicService.refreshBlogPosts();
+        await articleService.refreshBlogPosts();
       } catch (err) {
         console.error('Error updating blog post:', err);
         throw err;
       }
     },
-    [publicService]
+    [articleService]
   );
 
   /**
@@ -136,17 +135,17 @@ export function useBlogAdmin(): BlogAdminService {
         if (error) throw error;
 
         // Refresh to update the list
-        await publicService.refreshBlogPosts();
+        await articleService.refreshBlogPosts();
       } catch (err) {
         console.error('Error deleting blog post:', err);
         throw err;
       }
     },
-    [publicService]
+    [articleService]
   );
 
   return {
-    ...publicService,
+    ...articleService,
     createBlogPost,
     updateBlogPost,
     deleteBlogPost

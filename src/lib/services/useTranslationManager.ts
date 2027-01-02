@@ -24,6 +24,7 @@ export interface TranslationManagerActions {
   handleAddTranslation: () => void;
   handleEditTranslation: (translation: { key: string; value: string; category: string }) => void;
   handleDeleteTranslation: (key: string) => Promise<void>;
+  deleteTranslationValue: (key: string) => Promise<void>;
   filteredTranslations: Array<{ key: string; value: string; category: string }>;
   categories: string[];
 }
@@ -50,7 +51,7 @@ export function useTranslationManager(translationService: TranslationService): T
     .filter(([key, value]) => {
       const matchesSearch = key.toLowerCase().includes(searchTerm.toLowerCase()) || 
                            value.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory === 'all' || key.startsWith(selectedCategory);
+      const matchesCategory = selectedCategory === 'all' || key.split('.')[0] === selectedCategory;
       return matchesSearch && matchesCategory;
     })
     .map(([key, value]) => ({ key, value, category: key.split('.')[0] }));
@@ -65,26 +66,18 @@ export function useTranslationManager(translationService: TranslationService): T
     setShowEditor(true);
   }, []);
 
-  const handleDeleteTranslation = useCallback(async (key: string) => {
-    if (confirm(t('settings.deleteTranslation'))) {
-      try {
-        // Find the translation ID from Supabase data
-        const { data } = await supabase
-          .from('translations')
-          .select('id')
-          .eq('key', key)
-          .eq('language', selectedLanguage)
-          .single();
+  const deleteTranslationValue = useCallback(async (key: string) => {
+    const { data, error } = await supabase.from('translations')
+      .select('id').eq('key', key).eq('language', selectedLanguage).single();
+    if (error) throw error;
+    if (data) await translationService.deleteTranslation(data.id);
+  }, [selectedLanguage, translationService]);
 
-        if (data) {
-          await translationService.deleteTranslation(data.id);
-        }
-      } catch (error) {
-        console.error('Error deleting translation:', error);
-        alert(t('settings.deleteError'));
-      }
-    }
-  }, [selectedLanguage, translationService, t]);
+  const handleDeleteTranslation = useCallback(async (key: string) => {
+    if (!confirm(t('settings.deleteTranslation'))) return;
+    try { await deleteTranslationValue(key); }
+    catch { alert(t('settings.deleteError')); }
+  }, [deleteTranslationValue, t]);
 
   return {
     selectedLanguage,
@@ -104,6 +97,7 @@ export function useTranslationManager(translationService: TranslationService): T
     handleAddTranslation,
     handleEditTranslation,
     handleDeleteTranslation,
+    deleteTranslationValue,
     filteredTranslations,
     categories,
   };

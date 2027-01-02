@@ -1,32 +1,25 @@
-import { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { TranslationText } from '../shared/TranslationText';
+import { AdminAccessStatus } from './AdminAccessFrame';
+import { adminDestination, type AdminAccessReason } from './adminAccess';
 
-interface ProtectedRouteProps {
-  children: ReactNode;
-}
-
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
+export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, isAdmin, isLoading } = useAuth();
+  const { pathname, search } = useLocation();
+  const admitted = useRef(false);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent border-t-transparent mx-auto mb-4" />
-          <p className="text-white">
-            <TranslationText translationKey="auth.checkingAuthentication" as="span" shimmerWidth="200px" />
-          </p>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!isLoading && user && isAdmin) admitted.current = true;
+  }, [isLoading, user, isAdmin]);
+
+  if (isLoading) return <AdminAccessStatus />;
 
   if (!user || !isAdmin) {
-    return <Navigate to="/admin/login" replace />;
+    const reason: AdminAccessReason = user ? 'restricted' : admitted.current ? 'ended' : 'required';
+    const destination = adminDestination(pathname.toLowerCase().replace(/\/+$/, '') + search);
+    return <Navigate to="/admin/login" replace state={{ destination, reason }} />;
   }
 
   return <>{children}</>;
 }
-

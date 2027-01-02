@@ -17,9 +17,9 @@ for (const width of [320, 375, 768, 1024, 1440]) {
   test(`navbar stays pinned and usable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 780 });
     await page.goto(base + 'work/checkout');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('.case-checkout h1')).toBeVisible();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    const header = page.getByRole('banner');
+    const header = page.locator('header.mast');
     const nav = header.getByRole('navigation');
     const menu = header.locator('button[aria-controls="site-nav"]');
 
@@ -31,17 +31,23 @@ for (const width of [320, 375, 768, 1024, 1440]) {
 
     await page.evaluate(() => window.scrollTo(0, 500));
     const beforeOpen = await page.evaluate(() => window.scrollY);
-    const box = (await menu.boundingBox())!;
-    // Click the pinned control in place without Playwright's automatic scrolling.
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(beforeOpen, 0);
-    await expect(menu).toHaveAttribute('aria-expanded', 'true');
-    await nav.getByRole('link', { name: 'QA Lab' }).press('Escape');
-    await expect(menu).toBeFocused();
-    await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(header.locator('.mast-cta')).toHaveAttribute('href', base + 'contact');
-    await expect(nav).toBeHidden();
-    await menu.press('Enter');
+    if (width <= 1100) {
+      const box = (await menu.boundingBox())!;
+      // Click the pinned control in place without Playwright's automatic scrolling.
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(beforeOpen, 0);
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await nav.getByRole('link', { name: 'QA Lab' }).press('Escape');
+      await expect(menu).toBeFocused();
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(nav).toBeHidden();
+      await menu.press('Enter');
+    } else {
+      await expect(menu).toHaveCount(0);
+      await expect(nav).toBeInViewport();
+      await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page');
+    }
 
     await nav.getByRole('link', { name: 'QA Lab' }).click();
     await expect(page).toHaveURL(base + 'lab');
@@ -50,15 +56,16 @@ for (const width of [320, 375, 768, 1024, 1440]) {
   });
 }
 
-test('skip link stays visible after scrolling and lands below the navbar', async ({ page }) => {
+test('skip link stays visible after scrolling and lands below the navbar', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   await page.goto(base + 'work/checkout');
+  await expect(page.locator('.case-checkout h1')).toBeVisible();
   const header = page.getByRole('banner');
   const skip = page.locator('.skip-link');
   await page.evaluate(() => window.scrollTo(0, 500));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

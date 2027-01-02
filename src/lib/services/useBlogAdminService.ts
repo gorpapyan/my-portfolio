@@ -84,6 +84,8 @@ export function useBlogAdminService(): BlogAdminService {
     (postId: string | null) => {
       try {
         const draftKey = getDraftKey(postId);
+        clearTimeout(autosaveTimeoutRef.current);
+        autosaveTimeoutRef.current = undefined;
         localStorage.removeItem(draftKey);
         
         // Clear last saved time

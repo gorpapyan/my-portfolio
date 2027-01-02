@@ -1,0 +1,16 @@
+export const contactFlowCopy: Record<string, [string, string, string]> = {
+  compose: ['Send me a message', 'Написать мне', 'Գրել ինձ'],
+  sent: ['Message sent', 'Сообщение отправлено', 'Հաղորդագրությունն ուղարկված է'],
+  another: ['Send another message', 'Написать ещё сообщение', 'Գրել մեկ այլ հաղորդագրություն'],
+  rejected: ['The email service rejected this attempt. Your draft is still here. Please try again or email me directly.', 'Почтовый сервис отклонил отправку. Черновик сохранён. Попробуйте снова или напишите мне напрямую.', 'Էլ․ փոստի ծառայությունը մերժեց ուղարկումը։ Սևագիրը պահպանվել է։ Կրկին փորձեք կամ գրեք ինձ անմիջապես։'],
+  direct: ['Email me directly', 'Написать напрямую', 'Գրել անմիջապես'],
+  minimum: ['At least 10 characters', 'Не менее 10 символов', 'Առնվազն 10 նիշ'],
+  draft: ['Your draft stays in this browser tab until you send it or clear it.', 'Черновик хранится в этой вкладке, пока вы его не отправите или не очистите.', 'Սևագիրը մնում է այս ներդիրում մինչև այն ուղարկեք կամ մաքրեք։'],
+  clear: ['Clear draft', 'Очистить черновик', 'Մաքրել սևագիրը'],
+  confirm: ['The earlier attempt may have arrived. Do you want to send this message again?', 'Предыдущее письмо могло дойти. Отправить сообщение повторно?', 'Նախորդ հաղորդագրությունը կարող էր հասնել։ Ուղարկե՞լ այն կրկին։'],
+  confirmSend: ['Confirm resend', 'Подтвердить отправку', 'Հաստատել կրկին ուղարկումը'],
+  copy: ['Copy email address', 'Скопировать адрес электронной почты', 'Պատճենել էլ․ փոստի հասցեն'],
+  copied: ['Email address copied.', 'Адрес скопирован.', 'Էլ․ փոստի հասցեն պատճենված է։'],
+  manual: ['Copy the selected email address manually.', 'Скопируйте выделенный адрес вручную.', 'Ձեռքով պատճենեք ընտրված էլ․ փոստի հասցեն։'],
+  linkedin: ['Connect on LinkedIn', 'Связаться в LinkedIn', 'Կապ հաստատել LinkedIn-ում'],
+};

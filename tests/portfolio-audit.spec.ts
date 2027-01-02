@@ -25,7 +25,7 @@ async function isolate(page: Page, emailStatus = 200) {
 
 for (const [language, html] of [['en', 'en'], ['am', 'hy'], ['ru', 'ru']]) {
   for (const width of [320, 390]) {
-    test(`${html}: compact keyboard navigation and contact form reflow at ${width}px`, async ({ page }) => {
+    test(`${html}: compact keyboard navigation and contact form reflow at ${width}px`, async ({ page, browserName }) => {
       await isolate(page);
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -34,7 +34,7 @@ for (const [language, html] of [['en', 'en'], ['am', 'hy'], ['ru', 'ru']]) {
       await menu.focus();
       await menu.press('Enter');
       await expect(menu).toHaveAttribute('aria-expanded', 'true');
-      await page.locator('header select').selectOption(language);
+      await page.locator('#site-nav select').selectOption(language);
       await expect(page.locator('html')).toHaveAttribute('lang', html);
       const contact = page.locator(`#site-nav a[href="${base}contact"]`);
       await contact.focus();
@@ -49,7 +49,8 @@ for (const [language, html] of [['en', 'en'], ['am', 'hy'], ['ru', 'ru']]) {
       await expect(page.locator('#from_email')).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(page.locator('#message')).toBeFocused();
-      await page.keyboard.press('Tab');
+      // Include buttons in the macOS WebKit tab sequence, as in fresh-lime.spec.ts.
+      await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
       await expect(page.locator('.contact-form button[type="submit"]')).toBeFocused();
     });
   }
@@ -101,12 +102,13 @@ test('contact validation associates the error, prevents a send, and then announc
   await message.fill('This is an isolated Playwright fixture.');
   await send.click();
   await expect(form.getByRole('status')).toContainText('sent successfully');
-  await expect(message).toHaveValue('');
-  expect(submitted).toEqual({ email: 1, database: 1 });
+  await expect(message).toHaveCount(0);
+  await expect(form.locator('#message')).toHaveValue('');
+  await expect.poll(() => submitted).toEqual({ email: 1, database: 1 });
 });
 
-test('contact transport failure is announced and leaves the draft intact', async ({ page }) => {
-  const submitted = await isolate(page, 503);
+test('contact provider rejection is announced and leaves the draft intact', async ({ page }) => {
+  const submitted = await isolate(page, 422);
   await page.goto(base + 'contact');
   const form = page.locator('.contact-form');
   const draft = 'This is an isolated Playwright fixture.';

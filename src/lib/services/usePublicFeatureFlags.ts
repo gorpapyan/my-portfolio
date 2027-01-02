@@ -12,6 +12,7 @@ export interface PublicFeatureFlags {
   isFeatureEnabled: (flagKey: string) => boolean;
   isLoading: boolean;
   error: string | null;
+  refreshFlags: () => void;
 }
 
 // Match the bundled public site on first paint and while the remote source is unavailable.
@@ -53,6 +54,12 @@ export function usePublicFeatureFlags(): PublicFeatureFlags {
   const [flags, setFlags] = useState<Record<string, boolean>>(bundledPublicFlags);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const refreshFlags = useCallback(() => {
+    setIsLoading(true);
+    setError(null);
+    setAttempt(previous => previous + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -84,7 +91,7 @@ export function usePublicFeatureFlags(): PublicFeatureFlags {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, []);
+  }, [attempt]);
 
   // Check if a feature is enabled
   const isFeatureEnabled = useCallback((flagKey: string): boolean => {
@@ -94,6 +101,7 @@ export function usePublicFeatureFlags(): PublicFeatureFlags {
   return {
     isFeatureEnabled,
     isLoading,
-    error
+    error,
+    refreshFlags,
   };
 }
