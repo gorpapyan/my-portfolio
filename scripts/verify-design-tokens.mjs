@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const mustContain = [
@@ -6,7 +6,8 @@ const mustContain = [
   { file: 'src/components/shared/Card.tsx', tokens: ['var(--space-24)', 'var(--radius-lg)'] },
   { file: 'src/components/home/Hero/HeroButton.tsx', tokens: ['--size-tap'] },
   { file: 'src/components/shared/UnifiedTranslationModal.tsx', tokens: ['modal-panel', 'field'] },
-  { file: 'src/pages/AdminLoginPage.tsx', tokens: ['field'] },
+  { file: 'src/pages/AdminLoginPage.tsx', tokens: ['<Field', '<Button', '<Feedback'] },
+  { file: 'src/components/shared/Field.tsx', tokens: ['field', 'aria-describedby', 'aria-invalid'] },
 ];
 
 const missing = [];
@@ -17,6 +18,15 @@ for (const { file, tokens } of mustContain) {
     if (!content.includes(token)) {
       missing.push(`${file} -> ${token}`);
     }
+  }
+}
+
+// Comma alpha syntax breaks when --accent expands to space-separated RGB channels.
+const styles = resolve(process.cwd(), 'src/styles');
+for (const file of readdirSync(styles).filter(name => name.endsWith('.css'))) {
+  const css = readFileSync(resolve(styles, file), 'utf8');
+  if (/rgba?\(\s*var\(\s*--accent(?:-strong|-ink)?\s*\)\s*,/.test(css)) {
+    missing.push(file + ' -> use rgb(var(--accent) / alpha)');
   }
 }
 

@@ -1,14 +1,17 @@
+import { Feedback } from '../../components/shared/Feedback';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Settings, LogOut, ArrowLeft, FileText, Briefcase, GraduationCap, Code2, Cpu, Languages, User, FolderOpen, Flag } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Card } from '../../components/shared/Card';
+import { LayoutDashboard, LogOut, ArrowUpRight, FileText, Briefcase, GraduationCap, Code2, Cpu, Languages, User, FolderOpen, Flag, Menu, X, Layers, FileCheck } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { TranslationText } from '../../components/shared/TranslationText';
-import AnimatedGridBackground from '../../components/AnimatedGridBackground';
-import ParticleBackground from '../../components/ParticleBackground';
+import { Brand } from '../../components/PublicNavigation';
+import { Button } from '../../components/shared/Button';
+import { useAdminBlogPosts } from '../../lib/services/usePublicBlogPosts';
+import { useProjectService } from '../../lib/services/useProjectService';
+import { studies } from '../../content/studies';
+import '../../styles/admin-dashboard.css';
 
-type AdminSection = 'blog' | 'projects' | 'translations' | 'experiences' | 'education' | 'skills' | 'feature-flags' | 'about' | 'technologies';
+type AdminSection = 'overview' | 'cases' | 'blog' | 'projects' | 'translations' | 'experiences' | 'education' | 'skills' | 'feature-flags' | 'about' | 'technologies';
 
 const BlogAdmin = lazy(() => import('./BlogAdmin').then((module) => ({ default: module.BlogAdmin })));
 const ProjectAdmin = lazy(() => import('./ProjectAdmin').then((module) => ({ default: module.ProjectAdmin })));
@@ -20,7 +23,7 @@ const FeatureFlagAdmin = lazy(() => import('./FeatureFlagAdmin').then((module) =
 const AboutContentAdmin = lazy(() => import('./AboutContentAdmin').then((module) => ({ default: module.AboutContentAdmin })));
 const TechnologyAdmin = lazy(() => import('./TechnologyAdmin').then((module) => ({ default: module.TechnologyAdmin })));
 
-const sectionPreloaders: Record<AdminSection, () => Promise<unknown>> = {
+const sectionPreloaders: Partial<Record<AdminSection, () => Promise<unknown>>> = {
   blog: () => import('./BlogAdmin'),
   projects: () => import('./ProjectAdmin'),
   translations: () => import('./TranslationManager'),
@@ -33,177 +36,178 @@ const sectionPreloaders: Record<AdminSection, () => Promise<unknown>> = {
 };
 
 const sections = [
-  { id: 'blog' as AdminSection, labelKey: 'admin.dashboard.section.blog', icon: FileText },
-  { id: 'projects' as AdminSection, labelKey: 'admin.dashboard.section.projects', icon: FolderOpen },
-  { id: 'translations' as AdminSection, labelKey: 'admin.dashboard.section.translations', icon: Languages },
-  { id: 'about' as AdminSection, labelKey: 'admin.dashboard.section.about', icon: User },
-  { id: 'experiences' as AdminSection, labelKey: 'admin.dashboard.section.experiences', icon: Briefcase },
-  { id: 'education' as AdminSection, labelKey: 'admin.dashboard.section.education', icon: GraduationCap },
-  { id: 'skills' as AdminSection, labelKey: 'admin.dashboard.section.skills', icon: Code2 },
-  { id: 'technologies' as AdminSection, labelKey: 'technologies.title', icon: Cpu },
-  { id: 'feature-flags' as AdminSection, labelKey: 'admin.dashboard.section.featureFlags', icon: Flag },
-];
+  { id: 'overview', labelKey: 'portfolio.dashboard.overview', icon: LayoutDashboard },
+  { id: 'blog', labelKey: 'portfolio.dashboard.articles', icon: FileText },
+  { id: 'projects', labelKey: 'admin.dashboard.section.projects', icon: FolderOpen },
+  { id: 'cases', labelKey: 'portfolio.workTitle', icon: Layers },
+  { id: 'about', labelKey: 'admin.dashboard.section.about', icon: User },
+  { id: 'experiences', labelKey: 'admin.dashboard.section.experiences', icon: Briefcase },
+  { id: 'education', labelKey: 'admin.dashboard.section.education', icon: GraduationCap },
+  { id: 'skills', labelKey: 'admin.dashboard.section.skills', icon: Code2 },
+  { id: 'technologies', labelKey: 'technologies.title', icon: Cpu },
+  { id: 'translations', labelKey: 'admin.dashboard.section.translations', icon: Languages },
+  { id: 'feature-flags', labelKey: 'admin.dashboard.section.featureFlags', icon: Flag },
+] as const;
+
+function Overview() {
+  const { t } = useLanguage();
+  const articles = useAdminBlogPosts();
+  const projects = useProjectService();
+  const metrics = [
+    { id: 'blog', label: 'portfolio.dashboard.articles', count: articles.blogPosts.length,
+      loading: articles.isLoading, error: articles.error },
+    { id: 'projects', label: 'admin.dashboard.section.projects', count: projects.projects.length,
+      loading: projects.isLoading, error: projects.error },
+    { id: 'cases', label: 'portfolio.workTitle', count: studies.length, loading: false, error: null },
+  ];
+  return <>
+    <div className="admin-metrics">
+      {metrics.map(metric => <Link className="admin-metric" key={metric.id} to={'?section=' + metric.id}>
+        <span>{t(metric.label)} <ArrowUpRight aria-hidden size={16} /></span>
+        <strong>{metric.error ? t('controls.loadError') : metric.loading ? t('controls.loading') : metric.count}</strong>
+      </Link>)}
+    </div>
+    <section className="admin-overview-recent">
+      <h2>{t('portfolio.dashboard.recent')}</h2>
+      {articles.error ? <>
+        <Feedback notice={{ kind: 'error', message: t('controls.loadError') }} />
+        <Button variant="secondary" onClick={() => void articles.refreshBlogPosts()}>{t('controls.retry')}</Button>
+      </> : articles.isLoading ? <Feedback notice={{ kind: 'loading', message: t('controls.loading') }} />
+        : articles.blogPosts.length ? <ul className="admin-records">{articles.blogPosts.slice(0, 5).map(post => (
+          <li key={post.id}><Link className="admin-recent-link" to={'?'+new URLSearchParams({ section: 'blog', query: post.slug })}>
+            <span>{post.title}</span><span>{t(post.published ? 'admin.blog.status.published' : 'admin.blog.status.draft')}</span>
+          </Link></li>
+        ))}</ul> : <p>{t('portfolio.dashboard.empty')}</p>}
+    </section>
+  </>;
+}
+
+function Cases() {
+  const { t } = useLanguage();
+  return <ul className="admin-records">{studies.map(study => (
+    <li key={study.id} className="admin-record">
+      <div><h2>{t('portfolio.' + study.id + '.title')}</h2><p>{study.stack}</p></div>
+      <Link className="btn btn-secondary" to={'/work/' + study.id}>{t('portfolio.reading.case')}<ArrowUpRight aria-hidden /></Link>
+    </li>
+  ))}</ul>;
+}
 
 export function AdminDashboard() {
-  const [activeSection, setActiveSection] = useState<AdminSection>('blog');
-  const [prefetchingSection, setPrefetchingSection] = useState<AdminSection | null>(null);
-  const prefetchTimeoutRef = useRef<number | null>(null);
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const active = sections.find(section => section.id === params.get('section')) ?? sections[0];
+  const activeSection: AdminSection = active.id;
   const { user, signOut } = useAuth();
-  const { t } = useLanguage();
-
-  const preloadSection = (section: AdminSection) => {
-    if (section === activeSection) return;
-    if (prefetchTimeoutRef.current) {
-      window.clearTimeout(prefetchTimeoutRef.current);
-      prefetchTimeoutRef.current = null;
-    }
-    setPrefetchingSection(section);
-    const preloadPromise = sectionPreloaders[section]?.();
-    if (!preloadPromise) {
-      setPrefetchingSection(null);
-      return;
-    }
-    preloadPromise.finally(() => {
-      prefetchTimeoutRef.current = window.setTimeout(() => {
-        setPrefetchingSection(null);
-        prefetchTimeoutRef.current = null;
-      }, 800);
-    });
-  };
+  const { t, language } = useLanguage();
+  const [leaving, setLeaving] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const menu = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const previous = useRef(activeSection);
 
   useEffect(() => {
-    return () => {
-      if (prefetchTimeoutRef.current) {
-        window.clearTimeout(prefetchTimeoutRef.current);
+    document.documentElement.lang = language === 'am' ? 'hy' : language;
+  }, [language]);
+
+  useEffect(() => {
+    if (previous.current !== activeSection) {
+      previous.current = activeSection;
+      main.current?.focus({ preventScroll: true });
+    }
+  }, [activeSection]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1101px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches && drawer.current?.open) {
+        drawer.current.close();
+        main.current?.focus({ preventScroll: true });
       }
     };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
   }, []);
 
-  const handleLogout = async () => {
-    try {
-      await signOut();
-    } catch (error) {
-      console.error('Error signing out:', error);
-    }
-  };
+  function dismiss() {
+    drawer.current?.close();
+    menu.current?.focus({ preventScroll: true });
+  }
 
-  const renderSection = () => {
+  async function logout() {
+    if (leaving) return;
+    setLeaving(true);
+    setLogoutFailed(false);
+    try { await signOut(); }
+    catch { setLogoutFailed(true); }
+    finally { setLeaving(false); }
+  }
+
+  function links(inDrawer = false) {
+    return <nav aria-label={t('portfolio.dashboard.areas')}>
+      {sections.map(({ id, labelKey, icon: Icon }) => <Link key={id}
+        to={id === 'overview' ? '?' : '?section=' + id}
+        aria-current={activeSection === id ? 'page' : undefined}
+        onClick={inDrawer ? dismiss : undefined}
+        onPointerEnter={() => { void sectionPreloaders[id]?.().catch(() => undefined); }}
+        onFocus={() => { void sectionPreloaders[id]?.().catch(() => undefined); }}>
+        <Icon size={17} aria-hidden />{t(labelKey)}
+      </Link>)}
+      <Link to="/admin" onClick={inDrawer ? dismiss : undefined}>
+        <FileCheck size={17} aria-hidden />{t('portfolio.dashboard.document')}
+      </Link>
+    </nav>;
+  }
+
+  const back = () => navigate('?');
+  const content = (() => {
     switch (activeSection) {
-      case 'blog':
-        return <BlogAdmin onClose={() => {}} />;
-      case 'projects':
-        return <ProjectAdmin onClose={() => {}} />;
-      case 'translations':
-        return <TranslationManager />;
-      case 'about':
-        return <AboutContentAdmin />;
-      case 'experiences':
-        return <ExperienceAdmin onClose={() => {}} />;
-      case 'education':
-        return <EducationAdmin onClose={() => {}} />;
-      case 'skills':
-        return <SkillsAdmin onClose={() => {}} />;
-      case 'technologies':
-        return <TechnologyAdmin onClose={() => {}} />;
-      case 'feature-flags':
-        return <FeatureFlagAdmin />;
-      default:
-        return null;
+      case 'overview': return <Overview />;
+      case 'blog': return <BlogAdmin key={params.get('query') ?? ''} initialQuery={params.get('query') ?? ''} />;
+      case 'projects': return <ProjectAdmin onClose={back} />;
+      case 'cases': return <Cases />;
+      case 'translations': return <TranslationManager />;
+      case 'about': return <AboutContentAdmin />;
+      case 'experiences': return <ExperienceAdmin onClose={back} />;
+      case 'education': return <EducationAdmin onClose={back} />;
+      case 'skills': return <SkillsAdmin onClose={back} />;
+      case 'technologies': return <TechnologyAdmin onClose={back} />;
+      case 'feature-flags': return <FeatureFlagAdmin />;
     }
-  };
-
-  return (
-    <AnimatedGridBackground>
-      <ParticleBackground />
-      <div className="relative z-10 p-[var(--space-24)]">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-[var(--space-32)]">
-          <div className="flex items-center gap-[var(--space-12)]">
-            <div className="inline-flex p-[var(--space-8)] rounded-[var(--radius-md)] bg-[var(--surface)] text-accent">
-              <Settings className="h-[var(--space-24)] w-[var(--space-24)]" />
-            </div>
-            <div>
-              <h1 className="text-[length:var(--font-600)] font-semibold text-[var(--text)]">
-                <TranslationText translationKey="admin.dashboard.title" as="span" shimmerWidth="200px" />
-              </h1>
-              <p className="text-[var(--text-muted)] text-[length:var(--font-100)]">
-                <TranslationText translationKey="admin.dashboard.welcomeBack" as="span" shimmerWidth="120px" />, {user?.email}
-              </p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-[var(--space-12)]">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-[var(--space-8)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors text-[length:var(--font-100)]"
-            >
-              <ArrowLeft className="h-[var(--space-16)] w-[var(--space-16)]" />
-              <TranslationText translationKey="admin.login.backToPortfolio" as="span" shimmerWidth="180px" />
-            </Link>
-            <button
-              onClick={handleLogout}
-              className="inline-flex items-center gap-[var(--space-8)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors text-[length:var(--font-100)]"
-            >
-              <LogOut className="h-[var(--space-16)] w-[var(--space-16)]" />
-              {t('admin.common.logout')}
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-[var(--space-24)]">
-          {/* Sidebar Navigation */}
-          <Card className="lg:col-span-1">
-            <div className="p-[var(--space-16)]">
-              <h2 className="text-[length:var(--font-400)] font-semibold text-[var(--text)] mb-[var(--space-16)]">
-                <TranslationText translationKey="admin.dashboard.contentManagement" as="span" shimmerWidth="200px" />
-              </h2>
-              {prefetchingSection && (
-                <p className="text-[var(--text-muted)] text-[length:var(--font-100)] mb-[var(--space-12)]" role="status" aria-live="polite">
-                  {t('admin.common.loading')} {t(sections.find((section) => section.id === prefetchingSection)?.labelKey ?? '')}
-                </p>
-              )}
-              <nav className="stack [--stack-space:var(--space-8)]">
-                {sections.map((section) => {
-                  const Icon = section.icon;
-                  return (
-                    <button
-                      key={section.id}
-                      onClick={() => setActiveSection(section.id)}
-                      onMouseEnter={() => preloadSection(section.id)}
-                      onFocus={() => preloadSection(section.id)}
-                      className={`w-full flex items-center gap-[var(--space-12)] px-[var(--space-12)] py-[var(--space-8)] rounded-[var(--radius-md)] text-[length:var(--font-100)] transition-colors ${
-                        activeSection === section.id
-                          ? 'bg-[var(--surface-strong)] text-accent'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)]'
-                      }`}
-                    >
-                      <Icon className="h-[var(--space-16)] w-[var(--space-16)]" />
-                      <TranslationText translationKey={section.labelKey} as="span" shimmerWidth="120px" />
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-          </Card>
-
-          {/* Main Content */}
-          <div className="lg:col-span-3">
-            <Card className="min-h-[600px]">
-              <div className="p-[var(--space-24)]">
-                <Suspense
-                  fallback={(
-                    <div className="flex items-center justify-center py-[var(--space-24)] text-[var(--text)]">
-                      <TranslationText translationKey="admin.common.loading" as="span" shimmerWidth="140px" />
-                    </div>
-                  )}
-                >
-                  {renderSection()}
-                </Suspense>
-              </div>
-            </Card>
-          </div>
-        </div>
+  })();
+  return <div className="admin-workspace control-section">
+    <header className="admin-workspace-header">
+      <Button ref={menu} className="admin-menu-button" variant="secondary"
+        aria-haspopup="dialog" aria-controls="admin-drawer" onClick={() => drawer.current?.showModal()}>
+        <Menu aria-hidden />{t('portfolio.dashboard.areas')}
+      </Button>
+      <Brand />
+      <div className="admin-account">
+        <Link className="btn btn-quiet" to="/">{t('admin.login.backToPortfolio')} <ArrowUpRight aria-hidden /></Link>
+        <Button variant="quiet" busy={leaving} onClick={() => void logout()}><LogOut aria-hidden />{t('admin.common.logout')}</Button>
       </div>
-    </AnimatedGridBackground>
-  );
+    </header>
+    <dialog id="admin-drawer" className="admin-drawer" ref={drawer} aria-labelledby="admin-drawer-title"
+      onCancel={event => { event.preventDefault(); dismiss(); }}>
+      <div className="admin-section-heading">
+        <h2 id="admin-drawer-title">{t('portfolio.dashboard.areas')}</h2>
+        <Button variant="secondary" aria-label={t('nav.close')} onClick={dismiss}><X aria-hidden /></Button>
+      </div>
+      {links(true)}
+    </dialog>
+    <div className="admin-workspace-layout">
+      <aside className="admin-sidebar">{links()}</aside>
+      <main className="admin-workspace-main" ref={main} tabIndex={-1}>
+        <div className="admin-section-heading">
+          <div><h1>{t(activeSection === 'overview' ? 'admin.dashboard.title' : active.labelKey)}</h1>
+            {activeSection === 'overview' && user?.email && <p>{user.email}</p>}
+          </div>
+        </div>
+        <Feedback notice={logoutFailed ? { kind: 'error', message: t('portfolio.dashboard.logoutError') } : null} />
+        <Suspense fallback={<Feedback notice={{ kind: 'loading', message: t('controls.loading') }} />}>
+          {content}
+        </Suspense>
+      </main>
+    </div>
+  </div>;
 }

@@ -36,9 +36,15 @@ export type RunSummary = ReturnType<typeof summarizeRuns>;
 
 const cache = new Map<Workflow, { at: number; summary: RunSummary }>();
 
+export const workflowLifetime = 5 * 60_000;
+
+export function cachedRuns(workflow: Workflow) {
+  return cache.get(workflow);
+}
+
 export async function loadRuns(workflow: Workflow, signal: AbortSignal, refresh = false) {
   const existing = cache.get(workflow);
-  if (!refresh && existing && Date.now() - existing.at < 5 * 60_000) return existing;
+  if (!refresh && existing && Date.now() - existing.at < workflowLifetime) return existing;
   const api = 'https://api.github.com/repos/gorpapyan/quality-engineering-lab/actions/workflows/';
   const response = await fetch(api + workflow + '.yml/runs?branch=main&per_page=10', {
     signal,

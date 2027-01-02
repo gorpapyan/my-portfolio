@@ -1,3 +1,8 @@
+import { IconButton } from '../../components/shared/Button';
+import { AdminDeletion } from './AdminDeletion';
+import { useAdminDeletion } from './useAdminDeletion';
+import { CollectionTools, NoMatches, Pagination } from './Collection';
+import { useSearchableRows } from './collectionState';
 import { useState } from 'react';
 import { Edit, Trash2 } from 'lucide-react';
 import { useEducationService } from '../../lib/services/useEducationService';
@@ -53,22 +58,23 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
       order_index: 0
     },
     language: activeLanguage,
-    confirmDeleteKey: 'admin.education.confirm.delete',
-    deleteErrorKey: 'admin.education.error.deleteFailed',
-    t
   });
 
-  if (isLoading) {
+  const deletion = useAdminDeletion();
+  const rows = useSearchableRows(education, edu => [edu.degree,edu.school].join(" "));
+  if (isLoading && !deletion.choice) {
     return <AdminLoadingState />;
   }
 
   return (
     <div>
       <AdminHeader
+        headingRef={deletion.heading}
         title={<TranslationText translationKey="admin.education.title" as="span" shimmerWidth="220px" />}
         onClose={onClose}
       />
 
+      <AdminDeletion deletion={deletion} />
       {showEditor ? (
         <form onSubmit={handleSubmit} className="space-y-4">
           <LanguageSelector
@@ -139,8 +145,10 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
             addButtonLabel={t('admin.education.addEducation')}
           />
 
+          <CollectionTools query={rows.query} change={rows.change} count={rows.page.total} />
+          {!rows.page.total && <NoMatches clear={rows.query ? () => rows.change('') : undefined} />}
           <div className="space-y-4">
-            {education.map((edu) => (
+            {rows.page.rows.map((edu) => (
               <div key={edu.id} className="p-4 bg-[var(--surface)] rounded-[var(--radius-md)] border border-[var(--border)]">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -153,23 +161,20 @@ export function EducationAdmin({ onClose }: EducationAdminProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
+                    <IconButton
+                      aria-label={t('controls.edit') + ' ' + edu.degree}
                       onClick={() => handleEdit(edu)}
-                      className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(edu.id)}
-                      className="p-2 text-[var(--text-muted)] hover:text-red-400 transition-colors"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      ><Edit aria-hidden /></IconButton>
+                    <IconButton
+                      aria-label={t('controls.delete') + ' ' + edu.degree}
+                      onClick={() => deletion.ask(edu.degree, () => handleDelete(edu.id))}
+                      ><Trash2 aria-hidden /></IconButton>
                   </div>
                 </div>
               </div>
             ))}
           </div>
+          <Pagination {...rows.page} />
         </>
       )}
     </div>

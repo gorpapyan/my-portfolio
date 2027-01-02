@@ -1,5 +1,7 @@
-import { ReactNode } from 'react';
-import { LoadingSpinner } from '../loading/LoadingSpinner';
+import type { ReactNode } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
+import { Button } from './Button';
+import { Feedback } from './Feedback';
 
 interface AsyncContentProps {
   isLoading: boolean;
@@ -7,56 +9,25 @@ interface AsyncContentProps {
   errorMessage?: string;
   loadingComponent?: ReactNode;
   errorComponent?: ReactNode;
+  onRetry?: () => void;
   children: ReactNode;
   className?: string;
 }
 
-/**
- * AsyncContent - Handles async data loading states consistently
- *
- * Eliminates the repeated pattern of loading/error/content conditionals
- * throughout the application. Provides consistent UX for all async content.
- *
- * @example
- * ```tsx
- * <AsyncContent
- *   isLoading={projectsLoading}
- *   error={projectsError}
- *   errorMessage={t('errors.projectsLoadFailed')}
- * >
- *   <div className="grid">
- *     {projects.map(p => <ProjectCard key={p.id} {...p} />)}
- *   </div>
- * </AsyncContent>
- * ```
- */
 export function AsyncContent({
-  isLoading,
-  error,
-  errorMessage = 'Failed to load content',
-  loadingComponent,
-  errorComponent,
-  children,
-  className,
+  isLoading, error, errorMessage, loadingComponent, errorComponent, onRetry, children, className,
 }: AsyncContentProps) {
-  // Loading state
-  if (isLoading) {
-    return loadingComponent ?? (
-      <div className="flex justify-center">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  const { t } = useLanguage();
+  if (isLoading && loadingComponent) return loadingComponent;
+  if (!isLoading && error && errorComponent) return errorComponent;
 
-  // Error state
-  if (error) {
-    return errorComponent ?? (
-      <div className="text-center text-[var(--text-muted)] text-[length:var(--font-200)]">
-        <p>{errorMessage}{error ? `: ${error}` : ''}</p>
-      </div>
-    );
-  }
-
-  // Success state - render content
-  return <div className={className}>{children}</div>;
+  return (
+    <div className={className}>
+      <Feedback notice={isLoading ? { kind: 'loading', message: t('controls.loading') }
+        : error ? { kind: 'error', message: errorMessage ?? t('controls.loadError') } : null} />
+      {!isLoading && (error
+        ? onRetry && <Button variant="secondary" onClick={onRetry}>{t('controls.retry')}</Button>
+        : children)}
+    </div>
+  );
 }

@@ -1,3 +1,8 @@
+import { IconButton } from '../../components/shared/Button';
+import { AdminDeletion } from './AdminDeletion';
+import { useAdminDeletion } from './useAdminDeletion';
+import { CollectionTools, NoMatches, Pagination } from './Collection';
+import { useSearchableRows } from './collectionState';
 import { Edit, Trash2 } from 'lucide-react';
 import { TranslationText } from '../../components/shared/TranslationText';
 import { useLanguage } from '../../context/LanguageContext';
@@ -63,13 +68,9 @@ export function TechnologyAdmin({ onClose }: TechnologyAdminProps) {
     resetForm,
   } = useTechnologyAdmin(language);
 
-  const handleDeleteWithAlert = async (id: string) => {
-    try {
-      await handleDelete(id, t('admin.common.confirmDelete'));
-    } catch {
-      alert(t('admin.error.deleteFailed'));
-    }
-  };
+  const deletion = useAdminDeletion();
+  const rows = useSearchableRows(technologiesWithDetails, ({ technology }) => [technology.title, technology.category].join(' '));
+
 
   const handleSubmitWithAlert = async (event: React.FormEvent) => {
     try {
@@ -79,13 +80,14 @@ export function TechnologyAdmin({ onClose }: TechnologyAdminProps) {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !deletion.choice) {
     return <AdminLoadingState shimmerWidth="120px" />;
   }
 
   return (
     <div>
       <AdminHeader
+        headingRef={deletion.heading}
         title={<TranslationText translationKey="technologies.title" as="span" shimmerWidth="220px" />}
         onClose={onClose}
       />
@@ -94,6 +96,7 @@ export function TechnologyAdmin({ onClose }: TechnologyAdminProps) {
         <div className="text-red-400 text-[length:var(--font-100)] mb-4">{errorMessage}</div>
       )}
 
+      <AdminDeletion deletion={deletion} />
       {showEditor ? (
         <form onSubmit={handleSubmitWithAlert} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -218,8 +221,10 @@ export function TechnologyAdmin({ onClose }: TechnologyAdminProps) {
             addButtonLabel={t('admin.common.add')}
           />
 
+          <CollectionTools query={rows.query} change={rows.change} count={rows.page.total} />
+          {!rows.page.total && <NoMatches clear={rows.query ? () => rows.change('') : undefined} />}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {technologiesWithDetails.map(({ technology, detail }) => {
+            {rows.page.rows.map(({ technology, detail }) => {
               const IconComponent = getIcon(technology.icon_name ?? '');
               return (
                 <div key={technology.id} className="p-4 bg-[var(--surface)] rounded-[var(--radius-md)] border border-[var(--border)]">
@@ -231,18 +236,10 @@ export function TechnologyAdmin({ onClose }: TechnologyAdminProps) {
                       <h4 className="text-[length:var(--font-400)] font-medium text-[var(--text)]">{technology.title}</h4>
                     </div>
                     <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => handleEdit(technology)}
-                        className="p-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-                      >
-                        <Edit className="h-3 w-3" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteWithAlert(technology.id)}
-                        className="p-1 text-[var(--text-muted)] hover:text-red-400 transition-colors"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
+                      <IconButton aria-label={t('controls.edit') + ' ' + technology.title}
+                        onClick={() => handleEdit(technology)}><Edit aria-hidden /></IconButton>
+                      <IconButton aria-label={t('controls.delete') + ' ' + technology.title}
+                        onClick={() => deletion.ask(technology.title, () => handleDelete(technology.id))}><Trash2 aria-hidden /></IconButton>
                     </div>
                   </div>
 
@@ -266,6 +263,7 @@ export function TechnologyAdmin({ onClose }: TechnologyAdminProps) {
               );
             })}
           </div>
+          <Pagination {...rows.page} />
         </>
       )}
     </div>

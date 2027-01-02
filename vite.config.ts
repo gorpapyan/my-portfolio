@@ -5,9 +5,9 @@ import { staticRouteEntries } from './scripts/static-route-entries';
 import manifest from './package.json';
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [react(), staticRouteEntries(manifest.homepage)],
-  base: "/my-portfolio/",
+  base: command === 'build' || isPreview ? new URL(manifest.homepage).pathname : '/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -22,4 +22,4 @@ export default defineConfig({
       external: (id) => id === 'fsevents',
     },
   },
-});
+}));

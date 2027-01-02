@@ -1,3 +1,8 @@
+import { IconButton } from '../../components/shared/Button';
+import { AdminDeletion } from './AdminDeletion';
+import { useAdminDeletion } from './useAdminDeletion';
+import { CollectionTools, NoMatches, Pagination } from './Collection';
+import { useSearchableRows } from './collectionState';
 import { useState } from 'react';
 import { Plus, Edit, Trash2, Star, StarOff } from 'lucide-react';
 import { ImageUpload } from '../../components/admin/ImageUpload';
@@ -14,7 +19,7 @@ interface ProjectAdminProps {
 
 export function ProjectAdmin({ onClose }: ProjectAdminProps) {
   const { t } = useLanguage();
-  const { projects, isLoading, createProject, updateProject, deleteProject } = useProjectService();
+  const { projects, isLoading, error, refreshProjects, createProject, updateProject, deleteProject } = useProjectService();
 
   const {
     showEditor,
@@ -44,9 +49,6 @@ export function ProjectAdmin({ onClose }: ProjectAdminProps) {
       order_index: 0,
       featured: false
     },
-    confirmDeleteKey: 'admin.projects.confirm.delete',
-    deleteErrorKey: 'admin.projects.error.deleteFailed',
-    t
   });
 
   // Custom state for tag array management
@@ -69,7 +71,10 @@ export function ProjectAdmin({ onClose }: ProjectAdminProps) {
     });
   };
 
-  if (isLoading) {
+  const deletion = useAdminDeletion();
+  const [projectStatus, setProjectStatus] = useState('all');
+  const rows = useSearchableRows(projects.filter(record => projectStatus === 'all' || record.featured === (projectStatus === 'featured')), project => [project.title,project.description,...(project.tags ?? [])].join(" "));
+  if (isLoading && !deletion.choice) {
     return (
       <div className="flex items-center justify-center py-8">
         <div className="text-[var(--text)]">
@@ -82,7 +87,7 @@ export function ProjectAdmin({ onClose }: ProjectAdminProps) {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-[length:var(--font-600)] font-semibold text-[var(--text)]">
+        <h2 ref={deletion.heading} tabIndex={-1} className="text-[length:var(--font-600)] font-semibold text-[var(--text)]">
           <TranslationText translationKey="admin.projects.title" as="span" shimmerWidth="200px" />
         </h2>
         <button
@@ -94,6 +99,8 @@ export function ProjectAdmin({ onClose }: ProjectAdminProps) {
         </button>
       </div>
 
+      <AdminDeletion deletion={deletion} />
+      {error && <div role="alert"><p>{t('controls.loadError')}</p><button type="button" className="btn btn-secondary" onClick={() => void refreshProjects()}>{t('controls.retry')}</button></div>}
       {showEditor ? (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -270,8 +277,17 @@ export function ProjectAdmin({ onClose }: ProjectAdminProps) {
             </button>
           </div>
 
+          <CollectionTools query={rows.query} change={rows.change} count={rows.page.total}>
+            <select className="admin-select" aria-label={t('admin.featureFlags.table.status')} value={projectStatus}
+              onChange={event => { setProjectStatus(event.currentTarget.value); rows.page.setPage(1); }}>
+              <option value="all">{t('portfolio.dashboard.all')}</option>
+              <option value="featured">{t('portfolio.dashboard.featured')}</option>
+              <option value="standard">{t('portfolio.dashboard.standard')}</option>
+            </select>
+          </CollectionTools>
+          {!rows.page.total && <NoMatches clear={rows.query ? () => rows.change('') : undefined} />}
           <div className="space-y-4">
-            {projects.map((project) => (
+            {rows.page.rows.map((project) => (
               <div key={project.id} className="p-4 bg-[var(--surface)] rounded-[var(--radius-md)] border border-[var(--border)]">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -300,28 +316,22 @@ export function ProjectAdmin({ onClose }: ProjectAdminProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
+                    <IconButton
+                      aria-label={t('controls.edit') + ' ' + project.title}
                       onClick={() => handleEdit(project)}
-                      className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDelete(project.id)}
-                      className="p-2 text-[var(--text-muted)] hover:text-red-400 transition-colors"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      ><Edit aria-hidden /></IconButton>
+                    <IconButton
+                      aria-label={t('controls.delete') + ' ' + project.title}
+                      onClick={() => deletion.ask(project.title, () => handleDelete(project.id))}
+                      ><Trash2 aria-hidden /></IconButton>
                   </div>
                 </div>
               </div>
             ))}
           </div>
+          <Pagination {...rows.page} />
         </>
       )}
     </div>
   );
 }
-
-
-

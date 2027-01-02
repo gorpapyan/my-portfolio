@@ -1,0 +1,320 @@
+{
+  "version": "1.0.0",
+  "breakpoints": {
+    "tabletMax": 1100,
+    "mobileMax": 620,
+    "heroStackMax": 940
+  },
+  "scope": "[data-fl] on the public or admin shell and detached portal roots",
+  "theme": "dark under both OS preferences, native forced colors, white document pages",
+  "units": "Sizes in design px at a 16px root. CSS uses rem except measured widths, outline geometry and viewport queries.",
+  "palette": {
+    "canvas": "#080908",
+    "surface": "#151615",
+    "bg-card": "#202220",
+    "divider": "#353735",
+    "field-edge": "#898D89",
+    "text": "#F7F8F4",
+    "muted": "#B9BDB7",
+    "accent": "#BBF451",
+    "action-ink": "#0B1006",
+    "action-hover": "#D2FF85",
+    "action-pressed": "#9FD337",
+    "focus": "#D8E7FF",
+    "success": "#74E1BA",
+    "error": "#FF9993",
+    "warning": "#FFD180",
+    "info": "#A2D2FF",
+    "comparison": "#CDBAFF"
+  },
+  "meaning": {
+    "canvas": "Page background",
+    "surface": "Panels and navigation",
+    "bg-card": "Raised cards and menus",
+    "divider": "Decorative rules only",
+    "field-edge": "Inputs and required outlines",
+    "text": "Primary text",
+    "muted": "Secondary text",
+    "accent": "Primary action and selected cue",
+    "action-ink": "Text on lime",
+    "action-hover": "Pointer hover fill",
+    "action-pressed": "Pressed fill",
+    "focus": "Outer focus ring",
+    "success": "Confirmed success",
+    "error": "Failure and invalid input",
+    "warning": "Unsaved or outdated",
+    "info": "Informational status",
+    "comparison": "Compared result"
+  },
+  "aliases": {
+    "bg": "canvas",
+    "surface": "surface",
+    "bg-elevated": "bg-card",
+    "surface-strong": "bg-card",
+    "border": "divider",
+    "text": "text",
+    "text-muted": "muted",
+    "ink": "action-ink",
+    "accent": "accent",
+    "accent-strong": "action-hover",
+    "accent-ink": "action-ink"
+  },
+  "channels": [
+    "accent",
+    "accent-strong",
+    "accent-ink"
+  ],
+  "spacing": [
+    0,
+    2,
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    48,
+    64
+  ],
+  "radii": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16
+  },
+  "fonts": {
+    "display": "\"Space Grotesk\", Manrope, \"Noto Sans Armenian\", \"Mshtakan\", system-ui, sans-serif",
+    "sans": "Manrope, \"Noto Sans Armenian\", \"Mshtakan\", system-ui, sans-serif",
+    "mono": "ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace"
+  },
+  "type": {
+    "display": {
+      "family": "display",
+      "weight": 700,
+      "trackingEm": -0.045,
+      "size": [
+        80,
+        60,
+        44
+      ],
+      "line": [
+        88,
+        68,
+        52
+      ]
+    },
+    "title": {
+      "family": "display",
+      "weight": 700,
+      "trackingEm": -0.035,
+      "size": [
+        56,
+        44,
+        34
+      ],
+      "line": [
+        64,
+        52,
+        42
+      ]
+    },
+    "section": {
+      "family": "display",
+      "weight": 650,
+      "trackingEm": -0.025,
+      "size": [
+        32,
+        28,
+        24
+      ],
+      "line": [
+        40,
+        36,
+        32
+      ]
+    },
+    "subhead": {
+      "family": "display",
+      "weight": 650,
+      "trackingEm": -0.02,
+      "size": [
+        24,
+        22,
+        20
+      ],
+      "line": [
+        32,
+        30,
+        28
+      ]
+    },
+    "body": {
+      "family": "sans",
+      "weight": 500,
+      "trackingEm": 0,
+      "size": [
+        18,
+        17,
+        16
+      ],
+      "line": [
+        28,
+        26,
+        24
+      ]
+    },
+    "control": {
+      "family": "sans",
+      "weight": 700,
+      "trackingEm": 0,
+      "size": [
+        16,
+        16,
+        16
+      ],
+      "line": [
+        24,
+        24,
+        24
+      ]
+    },
+    "meta": {
+      "family": "sans",
+      "weight": 600,
+      "trackingEm": 0,
+      "size": [
+        14,
+        14,
+        14
+      ],
+      "line": [
+        20,
+        20,
+        20
+      ]
+    },
+    "code": {
+      "family": "mono",
+      "weight": 400,
+      "trackingEm": 0,
+      "size": [
+        14,
+        14,
+        14
+      ],
+      "line": [
+        22,
+        22,
+        22
+      ]
+    }
+  },
+  "order": [
+    "desktop",
+    "tablet",
+    "mobile"
+  ],
+  "measure": "62ch",
+  "tiers": [
+    {
+      "name": "Desktop",
+      "reference": [
+        1440,
+        940
+      ],
+      "range": "width > 1100px",
+      "columns": 12,
+      "gap": 24,
+      "edge": 64,
+      "section": 64,
+      "pad": 24,
+      "header": 76,
+      "row": 64,
+      "content": 1184
+    },
+    {
+      "name": "Tablet",
+      "reference": [
+        768,
+        1024
+      ],
+      "range": "620px < width <= 1100px",
+      "columns": 8,
+      "gap": 16,
+      "edge": 32,
+      "section": 48,
+      "pad": 20,
+      "header": 68,
+      "row": 56,
+      "content": 704
+    },
+    {
+      "name": "Mobile",
+      "reference": [
+        390,
+        844
+      ],
+      "range": "width <= 620px",
+      "columns": 4,
+      "gap": 12,
+      "edge": 16,
+      "section": 32,
+      "pad": 16,
+      "header": 60,
+      "row": 48,
+      "content": 358
+    }
+  ],
+  "dimensions": {
+    "button-height": 48,
+    "size-tap": 44,
+    "compact-height": 44,
+    "button-pad": 16,
+    "compact-pad": 12,
+    "button-gap": 8,
+    "icon": 20,
+    "icon-small": 16,
+    "input-height": 48,
+    "input-pad": 12,
+    "textarea-min": 120,
+    "label-gap": 8,
+    "field-gap": 16,
+    "nav-item-min": 44,
+    "focus-width": 3,
+    "focus-offset": 3,
+    "modal-max": 520,
+    "reader-max": 820,
+    "page-max": 1184,
+    "rail-width": 240,
+    "sheet-grip": 32,
+    "switch-width": 44,
+    "switch-height": 24,
+    "check-size": 20,
+    "toast-max": 400,
+    "savebar-min": 72
+  },
+  "components": {
+    "button-radius": "radius-md",
+    "input-radius": "radius-sm",
+    "panel-radius": "radius-lg",
+    "modal-radius": "radius-lg",
+    "button-fill": "color-accent",
+    "button-label": "color-action-ink",
+    "button-hover": "color-action-hover",
+    "button-down": "color-action-pressed",
+    "input-border": "color-field-edge",
+    "panel-fill": "color-surface",
+    "disabled-fill": "color-bg-card",
+    "disabled-text": "color-muted",
+    "focus-color": "color-focus",
+    "font-body": "type-body-size",
+    "edge": "page-inset",
+    "gutter": "section-space"
+  },
+  "motion": {
+    "fast": 150,
+    "regular": 200,
+    "easing": "cubic-bezier(.2,0,0,1)",
+    "reduced": 0
+  }
+}

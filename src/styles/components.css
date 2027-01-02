@@ -13,7 +13,7 @@
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(900px 500px at 12% -12%, rgba(var(--accent), 0.16), transparent 60%),
+      radial-gradient(900px 500px at 12% -12%, rgb(var(--accent) / 0.16), transparent 60%),
       radial-gradient(800px 500px at 88% 0%, rgba(120, 190, 255, 0.14), transparent 60%),
       var(--bg-elevated);
     border-top: 1px solid rgba(255, 255, 255, 0.04);
@@ -78,7 +78,7 @@
   }
 
   .card:hover {
-    border-color: rgba(var(--accent), 0.3);
+    border-color: rgb(var(--accent) / 0.3);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   }
 
@@ -92,25 +92,6 @@
   .icon-circle {
     @apply relative p-3 rounded-full border border-[var(--border)]
            transition-colors duration-300 hover:border-white/30;
-  }
-
-  /* Button Styles */
-  .btn {
-    @apply px-6 py-3 rounded-full font-medium
-           transition-colors duration-300;
-    min-height: var(--size-tap);
-    font-size: var(--font-200);
-    line-height: var(--leading-body);
-  }
-
-  .btn-primary {
-    @apply bg-accent text-accent-ink hover:bg-accent-strong;
-  }
-
-  .btn-secondary {
-    @apply bg-[var(--surface)] text-[var(--text)]
-           hover:bg-[var(--surface-strong)]
-           border border-[var(--border)];
   }
 
   /* Technology Card */
@@ -189,15 +170,15 @@
 
   .field {
     width: 100%;
-    padding: var(--space-12) var(--space-16);
-    border-radius: var(--radius-md);
-    border: var(--border-1) solid var(--border);
+    padding: var(--space-8) var(--input-pad);
+    border-radius: var(--input-radius);
+    border: var(--border-1) solid var(--input-border);
     background: var(--surface);
     color: var(--text);
-    font-size: var(--font-200);
-    line-height: var(--leading-body);
-    min-height: var(--size-tap);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    font-size: var(--type-control-size);
+    line-height: var(--type-control-leading);
+    min-height: var(--input-height);
+    transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
   }
 
   .field:focus {
@@ -295,41 +276,4 @@
     }
   }
 
-}
-
-.btn {
-  @apply text-accent-ink rounded-md px-4 py-2 transition-colors duration-300 ease-in-out;
-  background-color: rgb(var(--accent));
-}
-
-.btn:hover {
-  background-color: rgb(var(--accent-strong));
-}
-
-.btn:focus {
-  @apply outline-none ring-2 ring-offset-2 ring-white/20;
-}
-
-.portfolio .contact-form .field {
-  border-color: var(--text-muted);
-}
-
-.contact-form .field[aria-invalid="true"] {
-  border-color: currentColor;
-  border-width: 2px;
-}
-
-.contact-form .field:focus-visible,
-.contact-form button:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-
-.contact-form__error {
-  color: var(--text);
-}
-
-.contact-form [role="status"]:empty,
-.contact-form [role="alert"]:empty {
-  margin: 0;
 }

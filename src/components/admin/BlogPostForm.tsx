@@ -13,10 +13,11 @@ interface BlogPostFormProps {
   editingPostId?: string;
   formData: Partial<BlogPostInsert>;
   errors: FieldErrors;
-  onSubmit: (e: React.FormEvent) => Promise<void>;
+  onSubmit: (e: React.FormEvent) => Promise<boolean | void>;
   onChange: (updates: Partial<BlogPostInsert>) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  autosaveLocally?: boolean;
 }
 
 /**
@@ -32,6 +33,7 @@ export function BlogPostForm({
   onSubmit,
   onChange,
   onCancel,
+  autosaveLocally = true,
   isSubmitting = false
 }: BlogPostFormProps) {
   const { t } = useLanguage();
@@ -64,8 +66,9 @@ export function BlogPostForm({
     setAutoReadingTime(readTime);
   }, [formData.content, calculateReadingTime]);
 
-  // Autosave to localStorage
+  // Legacy editors manage their own browser drafts here.
   useEffect(() => {
+    if (!autosaveLocally) return;
     const timer = setTimeout(() => {
       try {
         setAutoSaveStatus('saving');
@@ -82,7 +85,7 @@ export function BlogPostForm({
     }, 3000); // Wait 3 seconds after changes before saving
 
     return () => clearTimeout(timer);
-  }, [formData, editingPostId, autosaveDraft, getLastSavedTime]);
+  }, [autosaveLocally, formData, editingPostId, autosaveDraft, getLastSavedTime]);
 
   // Validate slug uniqueness with debounce
   const validateSlug = useCallback(
@@ -185,10 +188,8 @@ export function BlogPostForm({
         });
       }
       
-      await onSubmit(e);
-      
-      // Clear draft on successful submission
-      clearDraft(editingPostId || null);
+      const saved = await onSubmit(e);
+      if (autosaveLocally && saved !== false) clearDraft(editingPostId || null);
     } catch (err) {
       console.error('Form submission error:', err);
     }
@@ -240,10 +241,11 @@ export function BlogPostForm({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Title Field */}
           <div className="space-y-2">
-            <label className="form-label">
+            <label className="form-label" htmlFor="admin-article-title">
               {t('admin.blog.titleLabel')}
             </label>
             <input
+              id="admin-article-title"
               type="text"
               value={formData.title || ''}
               onChange={(e) => handleTitleChange(e.target.value)}

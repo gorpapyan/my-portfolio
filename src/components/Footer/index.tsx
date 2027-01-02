@@ -1,16 +1,32 @@
-import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import type { PublicFeatureFlags } from '../../lib/services/usePublicFeatureFlags';
+import { Brand, PublicLinks, SocialLinks } from '../PublicNavigation';
+import { ResumeButton } from '../ResumeButton';
+import { Button } from '../shared/Button';
 
-export function Footer() {
+export function Footer({ flags }: { flags: PublicFeatureFlags }) {
   const { t } = useLanguage();
   return (
     <footer className="foot">
       <div className="wrap">
-        <span>© {new Date().getFullYear()} {t('portfolio.name')} · {t('portfolio.place')}</span>
-        <a href="https://github.com/gorpapyan">GitHub <ArrowUpRight size={16} /></a>
-        <a href="https://www.linkedin.com/in/gorpapyan/">LinkedIn <ArrowUpRight size={16} /></a>
-        <Link to="/contact">{t('nav.contact')} <ArrowUpRight size={16} /></Link>
+        <div className="foot-row">
+          <Brand />
+          <Button variant="quiet" compact onClick={() => {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            document.getElementById('site-home')?.focus({ preventScroll: true });
+          }}>
+            {t('nav.backToTop')}<ArrowUp aria-hidden />
+          </Button>
+        </div>
+        <nav aria-label={t('nav.footer')}>
+          <PublicLinks flags={flags} placement="footer" />
+          <ResumeButton />
+        </nav>
+        <div className="foot-row">
+          <small>© {new Date().getFullYear()} {t('portfolio.name')} · {t('portfolio.place')}</small>
+          <SocialLinks />
+        </div>
       </div>
     </footer>
   );

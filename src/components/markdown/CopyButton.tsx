@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface CopyButtonProps {
   code: string;
@@ -7,38 +8,32 @@ interface CopyButtonProps {
   copiedLabel: string;
 }
 
-/**
- * Copy button for code blocks with visual feedback
- * Displays a copy icon that changes to a checkmark on successful copy
- */
 export function CopyButton({ code, copyLabel, copiedLabel }: CopyButtonProps) {
+  const { t } = useLanguage();
+  const [message, setMessage] = useState<'copied' | 'manual'>();
+  const timer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
+  async function handleCopy(button: HTMLButtonElement) {
+    window.clearTimeout(timer.current);
     try {
       await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch (err) {
-      console.error('Failed to copy code:', err);
+      setMessage('copied');
+      timer.current = window.setTimeout(() => setMessage(undefined), 1800);
+    } catch {
+      const source = button.closest('.code-block-wrapper')?.querySelector('code');
+      if (source) window.getSelection()?.selectAllChildren(source);
+      setMessage('manual');
     }
-  };
+  }
 
-  return (
-    <button
-      onClick={handleCopy}
-      aria-label={copied ? copiedLabel : copyLabel}
-      className="code-copy-button absolute top-[var(--space-8)] right-[var(--space-8)] p-[var(--space-8)] rounded-[var(--radius-md)] bg-[var(--surface-strong)] hover:bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] transition-all duration-200 opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-[var(--bg)]"
-      title={copied ? copiedLabel : copyLabel}
-    >
-      {copied ? (
-        <Check className="h-[var(--space-16)] w-[var(--space-16)] text-green-400" aria-hidden="true" />
-      ) : (
-        <Copy className="h-[var(--space-16)] w-[var(--space-16)]" aria-hidden="true" />
-      )}
+  return <>
+    <button type="button" onClick={event => void handleCopy(event.currentTarget)} aria-label={copyLabel}
+      className="code-copy-button absolute top-[var(--space-8)] right-[var(--space-8)] p-[var(--space-8)] rounded-[var(--radius-md)] bg-[var(--surface-strong)] text-[var(--text-muted)]">
+      {message === 'copied' ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
     </button>
-  );
+    <span className={message ? 'code-copy-status' : 'sr-only'} role="status">
+      {message === 'copied' ? copiedLabel : message === 'manual' ? t('portfolio.reading.copyFailed') : ''}
+    </span>
+  </>;
 }
-
-

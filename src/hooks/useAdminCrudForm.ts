@@ -60,12 +60,6 @@ export interface UseAdminCrudFormConfig<TItem extends { id: string }, TInsert> {
   initialFormData: Partial<TInsert>;
   /** Optional language for translated services */
   language?: Language;
-  /** Translation key for delete confirmation */
-  confirmDeleteKey: string;
-  /** Translation key for delete error */
-  deleteErrorKey: string;
-  /** Translation function */
-  t: (key: string) => string;
   /** Optional custom mapping from item to form data */
   itemToFormData?: (item: TItem) => Partial<TInsert>;
 }
@@ -99,9 +93,6 @@ export function useAdminCrudForm<
     schema,
     initialFormData,
     language,
-    confirmDeleteKey,
-    deleteErrorKey,
-    t,
     itemToFormData = (item) => item as unknown as Partial<TInsert>
   } = config;
 
@@ -148,20 +139,6 @@ export function useAdminCrudForm<
     [itemToFormData]
   );
 
-  const handleDelete = useCallback(
-    async (id: string) => {
-      if (confirm(t(confirmDeleteKey))) {
-        try {
-          await deleteItem(id);
-        } catch (error) {
-          console.error('Error deleting item:', error);
-          alert(t(deleteErrorKey));
-        }
-      }
-    },
-    [deleteItem, confirmDeleteKey, deleteErrorKey, t]
-  );
-
   return {
     showEditor,
     setShowEditor,
@@ -171,7 +148,7 @@ export function useAdminCrudForm<
     errors,
     handleSubmit,
     handleEdit,
-    handleDelete,
+    handleDelete: deleteItem,
     resetForm
   };
 }

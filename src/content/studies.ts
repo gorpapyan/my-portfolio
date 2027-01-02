@@ -38,3 +38,5 @@ export const studies = [
     command: 'npm run eval:study -- --repeat 2',
   },
 ] as const;
+
+export type Study = typeof studies[number];

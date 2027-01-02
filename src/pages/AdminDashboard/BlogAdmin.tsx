@@ -1,214 +1,240 @@
-import { Plus, Edit, Trash2, Eye, EyeOff, FileText, Calendar, Clock, Globe } from 'lucide-react';
-import { useBlogAdmin } from '../../lib/services/useBlogAdmin';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useBlocker } from 'react-router-dom';
+import { Plus, Edit, Trash2 } from 'lucide-react';
+import { AsyncContent } from '../../components/shared/AsyncContent';
+import { Button, IconButton } from '../../components/shared/Button';
+import { ConfirmDialog } from '../../components/shared/ConfirmDialog';
+import { Feedback, type Notice } from '../../components/shared/Feedback';
+import { BlogEditConflict, useBlogAdmin } from '../../lib/services/useBlogAdmin';
 import { useBlogAdminState } from '../../lib/services/useBlogAdminState';
 import { BlogPostForm } from '../../components/admin/BlogPostForm';
-import { blogPostSchema } from '../../lib/schemas/blogSchema';
+import { blogPostSchema, type BlogPostFormData } from '../../lib/schemas/blogSchema';
 import { isZodError } from '../../lib/utils/zodErrorHandler';
-import { BlogPost } from '../../types/database.types';
+import { useAuth } from '../../context/AuthContext';
+import type { BlogPost, BlogPostInsert } from '../../types/database.types';
+import { readArticleSession, writeArticleSession, type ArticleDraft, type ArticleList } from './articleSession';
 import { useLanguage } from '../../context/LanguageContext';
-import { TranslationText } from '../../components/shared/TranslationText';
-import React from 'react';
+import { AdminDeletion } from './AdminDeletion';
+import { useAdminDeletion } from './useAdminDeletion';
+import { CollectionTools, NoMatches, Pagination } from './Collection';
+import { matchesQuery, usePagination } from './collectionState';
 
-interface BlogAdminProps {
-  onClose: () => void;
-}
+export function BlogAdmin({ initialQuery = '' }: { initialQuery?: string }) {
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const sessionPrefix = 'article-editor:' + user?.id + ':';
+  const listKey = sessionPrefix + 'list:' + initialQuery;
+  const [list] = useState(() => readArticleSession<ArticleList>(listKey));
+  const [recovery, setRecovery] = useState<ArticleDraft>();
+  const revision = useRef<string>();
+  const { blogPosts, isLoading, error, refreshBlogPosts, createBlogPost, updateBlogPost, deleteBlogPost } = useBlogAdmin();
+  const { showEditor, setShowEditor, editingPost, formData, errors, resetForm, setEditingPostData,
+    handleFormChange, handleValidationError, isEditing } = useBlogAdminState();
+  const [query, setQuery] = useState(list?.query ?? initialQuery);
+  const [status, setStatus] = useState(list?.status ?? 'all');
+  const [sort, setSort] = useState(list?.sort ?? 'updated');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const saveAlert = useRef<HTMLDivElement>(null);
+  const [closing, setClosing] = useState(false);
+  const [publication, setPublication] = useState<{
+    data: BlogPostFormData;
+    finish: (saved: boolean) => void;
+  }>();
+  const [publicationConflict, setPublicationConflict] = useState(false);
+  const deletion = useAdminDeletion();
+  const snapshot = useRef<string>();
+  const submitting = useRef(false);
+  const returning = useRef(false);
+  const value = JSON.stringify(formData);
+  const dirty = showEditor && snapshot.current !== undefined && snapshot.current !== value;
+  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+    (dirty || isSubmitting) && nextLocation.pathname !== '/admin/login' && (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search));
 
-/**
- * Blog admin management for AdminDashboard
- * Handles CRUD operations with shared form component and state management
- */
-export function BlogAdmin({ onClose }: BlogAdminProps) {
-  const { t } = useLanguage();
-  const { blogPosts, isLoading, createBlogPost, updateBlogPost, deleteBlogPost } = useBlogAdmin();
-  const {
-    showEditor,
-    setShowEditor,
-    editingPost,
-    formData,
-    errors,
-    resetForm,
-    setEditingPostData,
-    handleFormChange,
-    handleValidationError,
-    isEditing
-  } = useBlogAdminState();
-
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const validatedData = blogPostSchema.parse(formData);
-
-      if (isEditing && editingPost) {
-        await updateBlogPost(editingPost.id, validatedData);
-      } else {
-        await createBlogPost(validatedData);
+  useEffect(() => {
+    if (!showEditor) {
+      snapshot.current = undefined;
+      if (returning.current) {
+        returning.current = false;
+        deletion.heading.current?.focus();
       }
+    } else if (snapshot.current === undefined) snapshot.current = value;
+  }, [showEditor, value, deletion.heading]);
 
-      resetForm();
-    } catch (error) {
-      if (isZodError(error)) {
-        handleValidationError(error);
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  useEffect(() => {
+    if (notice?.kind !== 'error') return;
+    const alert = saveAlert.current;
+    alert?.focus({ preventScroll: true });
+    alert?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [notice]);
 
-  const handleEdit = (post: BlogPost) => {
-    setEditingPostData(post);
-  };
+  const filtered = blogPosts.filter(post => matchesQuery(query, post.title, post.slug, post.excerpt) &&
+    (status === 'all' || post.published === (status === 'published'))).sort((a, b) => sort === 'title'
+    ? a.title.localeCompare(b.title, language === 'am' ? 'hy' : language)
+    : (b.updated_at || b.created_at).localeCompare(a.updated_at || a.created_at));
+  const page = usePagination(filtered, list?.size, list?.page);
+  const { requestedPage, size } = page;
+  const draftKey = sessionPrefix + 'draft:' + (editingPost?.id ?? 'new');
 
-  const handleDelete = async (id: string) => {
-    if (confirm(t('admin.blog.confirm.delete'))) {
-      try {
-        await deleteBlogPost(id);
-      } catch (error) {
-        console.error('Error deleting blog post:', error);
-        alert(t('admin.blog.error.deleteFailed'));
-      }
-    }
-  };
+  useEffect(() => {
+    writeArticleSession(listKey, { query, status, sort, page: requestedPage, size });
+  }, [listKey, query, requestedPage, size, sort, status]);
 
-  if (isLoading && blogPosts.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <TranslationText translationKey="admin.common.loading" as="div" shimmerWidth="100px" className="text-[var(--text)]" />
-      </div>
-    );
+  function open(post?: BlogPost) {
+    setNotice(null);
+    revision.current = post?.updated_at;
+    setRecovery(readArticleSession<ArticleDraft>(sessionPrefix + 'draft:' + (post?.id ?? 'new')));
+    if (post) setEditingPostData(post);
+    else setShowEditor(true);
   }
 
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-[length:var(--font-600)] font-semibold text-[var(--text)]">
-          <TranslationText translationKey="admin.blog.title" as="span" shimmerWidth="180px" />
-        </h2>
-        <button
-          onClick={onClose}
-          className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-        >
-          ×
-        </button>
-      </div>
+  function change(updates: Partial<BlogPostInsert>) {
+    const values = { ...formData, ...updates };
+    if (JSON.stringify(values) !== value) {
+      if (recovery) setRecovery(undefined);
+      writeArticleSession(draftKey, JSON.stringify(values) === snapshot.current ? undefined : {
+        values, revision: revision.current,
+      });
+    }
+    handleFormChange(updates);
+  }
 
-      {showEditor ? (
-        <div className="space-y-6">
-          <BlogPostForm
-            isEditing={isEditing}
-            editingPostId={editingPost?.id}
-            formData={formData}
-            errors={errors}
-            onSubmit={handleSubmit}
-            onChange={handleFormChange}
-            onCancel={resetForm}
-            isSubmitting={isSubmitting}
-          />
-        </div>
-      ) : (
-        <>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <h3 className="text-[length:var(--font-500)] font-semibold text-[var(--text)]">
-                <TranslationText translationKey="admin.blog.postsTitle" as="span" shimmerWidth="120px" />
-              </h3>
-              <p className="text-[length:var(--font-100)] text-[var(--text-muted)] mt-1">
-                <TranslationText translationKey="admin.blog.subtitle" as="span" shimmerWidth="300px" />
-              </p>
-            </div>
-            <button
-              onClick={() => setShowEditor(true)}
-              className="btn btn-primary inline-flex items-center gap-[var(--space-8)] shadow-[var(--shadow-sm)]"
-            >
-              <Plus className="h-[var(--space-16)] w-[var(--space-16)]" />
-              <TranslationText translationKey="admin.blog.addNew" as="span" shimmerWidth="120px" />
-            </button>
-          </div>
+  function restore() {
+    if (!recovery) return;
+    revision.current = recovery.revision;
+    handleFormChange(recovery.values);
+    setRecovery(undefined);
+  }
+  function clear() {
+    setQuery('');
+    setStatus('all');
+    setSort('updated');
+    page.setPage(1);
+  }
 
-          <div className="space-y-4">
-            {blogPosts.length === 0 ? (
-              <div className="text-center py-12">
-                <FileText className="h-12 w-12 text-[var(--text-muted)] mx-auto mb-4" />
-                <h3 className="text-[length:var(--font-400)] font-medium text-[var(--text)] mb-2">
-                  <TranslationText translationKey="admin.blog.noPosts" as="span" shimmerWidth="180px" />
-                </h3>
-                <p className="text-[var(--text-muted)] mb-4">
-                  <TranslationText translationKey="admin.blog.getStarted" as="span" shimmerWidth="350px" />
-                </p>
-                <button
-                  onClick={() => setShowEditor(true)}
-                  className="btn btn-primary inline-flex items-center gap-[var(--space-8)]"
-                >
-                  <Plus className="h-[var(--space-16)] w-[var(--space-16)]" />
-                  <TranslationText translationKey="admin.blog.createFirst" as="span" shimmerWidth="140px" />
-                </button>
-              </div>
-            ) : (
-              blogPosts.map((post) => (
-                <div key={post.id} className="p-6 bg-[var(--surface)] rounded-[var(--radius-md)] border border-[var(--border)] hover:bg-[var(--surface-strong)] transition-colors">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-3 mb-3">
-                        <h4 className="text-[length:var(--font-400)] font-medium text-[var(--text)] truncate">{post.title}</h4>
-                        <div className="flex items-center gap-2">
-                          {post.published ? (
-                            <span className="inline-flex items-center gap-[var(--space-4)] px-[var(--space-8)] py-[var(--space-4)] text-[length:var(--font-100)] font-medium rounded-full bg-emerald-500/10 text-emerald-300">
-                              <Eye className="h-[var(--space-12)] w-[var(--space-12)]" />
-                              {t('admin.blog.status.published')}
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-[var(--space-4)] px-[var(--space-8)] py-[var(--space-4)] text-[length:var(--font-100)] font-medium rounded-full bg-[var(--surface-strong)] text-[var(--text-muted)]">
-                              <EyeOff className="h-[var(--space-12)] w-[var(--space-12)]" />
-                              {t('admin.blog.status.draft')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <p className="text-[var(--text-muted)] text-[length:var(--font-100)] mb-3 line-clamp-2">{post.excerpt}</p>
-                      <div className="flex flex-wrap items-center gap-4 text-[length:var(--font-100)] text-[var(--text-muted)]">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="h-3 w-3" />
-                          {new Date(post.created_at).toLocaleDateString()}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          {post.read_time}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Globe className="h-3 w-3" />
-                          /{post.slug}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 ml-4">
-                      <button
-                        onClick={() => handleEdit(post)}
-                        className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-strong)] transition-colors rounded-[var(--radius-md)]"
-                        title={t('admin.blog.editPost')}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(post.id)}
-                        className="p-2 text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition-colors rounded-[var(--radius-md)]"
-                        title={t('admin.blog.deletePost')}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </>
-      )}
+  function close() {
+    setRecovery(undefined);
+    returning.current = true;
+    setNotice(null);
+    setClosing(false);
+    resetForm();
+  }
+
+  async function persist(data: BlogPostFormData) {
+    try {
+      if (editingPost) await updateBlogPost(editingPost.id, data, revision.current ?? editingPost.updated_at);
+      else await createBlogPost(data);
+    } catch (error) {
+      if (error instanceof BlogEditConflict) void refreshBlogPosts();
+      throw error;
+    }
+  }
+
+  function saved() {
+    writeArticleSession(draftKey);
+    close();
+    setNotice({ kind: 'success', message: t('portfolio.dashboard.articleSaved') });
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (submitting.current) return false;
+    submitting.current = true;
+    setNotice(null);
+    try {
+      const data = blogPostSchema.parse(formData);
+      if (Boolean(data.published) !== Boolean(editingPost?.published)) {
+        setPublicationConflict(false);
+        return await new Promise<boolean>(finish => setPublication({ data, finish }));
+      }
+      setIsSubmitting(true);
+      await persist(data);
+      saved();
+      return true;
+    } catch (err) {
+      if (isZodError(err)) handleValidationError(err);
+      else setNotice({ kind: 'error', message: t(err instanceof BlogEditConflict ?
+        'portfolio.dashboard.conflict' : 'portfolio.dashboard.saveError') });
+      return false;
+    } finally {
+      setIsSubmitting(false);
+      submitting.current = false;
+    }
+  }
+
+  return <section className="control-section">
+    <div className="admin-section-heading">
+      <h2 ref={deletion.heading} tabIndex={-1}>{t('portfolio.dashboard.articles')}</h2>
+      {!showEditor && <Button onClick={() => open()}>
+        <Plus aria-hidden />{t('admin.blog.addNew')}
+      </Button>}
     </div>
-  );
+    <AdminDeletion deletion={deletion} consequence={t('controls.deletePost')} />
+    <Feedback notice={notice} alertRef={saveAlert} />
+    {(closing || blocker.state === 'blocked') && !isSubmitting && <ConfirmDialog item=""
+      actionLabel={t('portfolio.dashboard.discard')} consequence={t('portfolio.dashboard.discardDetail')}
+      onCancel={() => {
+        setClosing(false);
+        if (blocker.state === 'blocked') blocker.reset();
+      }}
+      onConfirm={async () => undefined} onSuccess={() => {
+        writeArticleSession(draftKey);
+        if (blocker.state === 'blocked') blocker.proceed();
+        else close();
+      }} />}
+    {publication && <ConfirmDialog item={publication.data.title}
+      actionLabel={t(publication.data.published ? 'portfolio.dashboard.publish' : 'portfolio.dashboard.unpublish')}
+      consequence={t(publication.data.published ? 'portfolio.dashboard.publishDetail' : 'portfolio.dashboard.unpublishDetail')}
+      busyMessage={t('controls.loading')}
+      failureMessage={t(publicationConflict ? 'portfolio.dashboard.conflict' : 'portfolio.dashboard.saveError')}
+      onCancel={() => { publication.finish(false); setPublication(undefined); }}
+      onConfirm={async () => {
+        try {
+          await persist(publication.data);
+        } catch (err) {
+          setPublicationConflict(err instanceof BlogEditConflict);
+          throw err;
+        }
+      }}
+      onSuccess={() => { publication.finish(true); setPublication(undefined); saved(); }} />}
+    {showEditor && recovery && <div>
+      <p>{t('portfolio.dashboard.draftAvailable')}</p>
+      <Button variant="secondary" onClick={restore}>{t('portfolio.document.restore')}</Button>
+    </div>}
+    {showEditor ? <BlogPostForm autosaveLocally={false} isEditing={isEditing} editingPostId={editingPost?.id} formData={formData}
+      errors={errors} onSubmit={submit} onChange={change} isSubmitting={isSubmitting}
+      onCancel={() => { if (dirty) setClosing(true); else close(); }} />
+      : <AsyncContent isLoading={isLoading && !blogPosts.length} error={error} onRetry={() => void refreshBlogPosts()}>
+        <CollectionTools query={query} change={q => { setQuery(q); page.setPage(1); }} count={filtered.length}>
+          <select className="admin-select" aria-label={t('admin.featureFlags.table.status')} value={status}
+            onChange={event => { setStatus(event.currentTarget.value); page.setPage(1); }}>
+            <option value="all">{t('portfolio.dashboard.all')}</option>
+            <option value="published">{t('admin.blog.status.published')}</option>
+            <option value="draft">{t('admin.blog.status.draft')}</option>
+          </select>
+          <select className="admin-select" aria-label={t('portfolio.dashboard.sort')} value={sort}
+            onChange={event => { setSort(event.currentTarget.value); page.setPage(1); }}>
+            <option value="updated">{t('portfolio.dashboard.newest')}</option>
+            <option value="title">{t('portfolio.dashboard.alphabetical')}</option>
+          </select>
+        </CollectionTools>
+        {page.rows.length > 0 ? <ul className="admin-records">{page.rows.map(post => (
+          <li key={post.id} className="admin-record">
+            <div>
+              <h3>{post.title}</h3><p>{post.excerpt}</p><code>/{post.slug}</code>
+            </div>
+            <span className="admin-record-status" data-positive={post.published}>
+              {t(post.published ? 'admin.blog.status.published' : 'admin.blog.status.draft')}
+            </span>
+            <div className="admin-row-actions">
+              <IconButton aria-label={t('controls.edit') + ' ' + post.title}
+                onClick={() => open(post)}><Edit aria-hidden /></IconButton>
+              <IconButton aria-label={t('controls.delete') + ' ' + post.title}
+                onClick={() => deletion.ask(post.title, () => deleteBlogPost(post.id))}><Trash2 aria-hidden /></IconButton>
+            </div>
+          </li>
+        ))}</ul> : <NoMatches clear={query || status !== 'all' ? clear : undefined} />}
+        <Pagination {...page} />
+      </AsyncContent>}
+  </section>;
 }
-
-
-

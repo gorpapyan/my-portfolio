@@ -1,12 +1,18 @@
 import aboutData from "./about.data.json";
 import { AboutDataSchema, type Cv } from "../data/cv.schema";
 
-const data = AboutDataSchema.parse(aboutData);
+let bundledData = AboutDataSchema.parse(aboutData);
+
+if (import.meta.hot) {
+  import.meta.hot.accept('./about.data.json', next => {
+    if (next) bundledData = AboutDataSchema.parse(next.default);
+  });
+}
 
 const ensureArray = (items: string[], fallback: string) =>
   items.length > 0 ? items : [fallback];
 
-export function mapAboutToCV(overrides?: Partial<Cv>): Cv {
+export function mapAboutToCV(overrides?: Partial<Cv>, data = bundledData): Cv {
   const summary = [
     ...data.aboutMe.professionalJourney,
     ...data.aboutMe.philosophy

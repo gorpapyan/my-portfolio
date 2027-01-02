@@ -9,11 +9,6 @@ const copy = {
     tryReplay: 'Try the checkout replay in the Lab',
     labEvidence: 'Explore the QA Engineering Lab',
     path: 'How I test',
-    stages: [
-      ['Find the risk', 'Manual web and mobile testing taught me to ask how a feature can fail before deciding what to automate.'],
-      ['Verify the real outcome', 'In a checkout simulation, retry responses returned the same order ID. A separate database check exposed two stored orders.'],
-      ['Check the test itself', 'For tests I write or AI helps draft, I check that they pass on the healthy version and fail for the intended reason on a version with a known defect.'],
-    ],
     contributions: [
       ['Web automation', 'Build and maintain Playwright tests with reusable fixtures and workflows.'],
       ['API and integration testing', 'Validate REST contracts and follow asynchronous events through Kafka.'],
@@ -43,11 +38,6 @@ const copy = {
     tryReplay: 'Փորձել պատվերի սիմուլյացիան Lab-ում',
     labEvidence: 'Դիտել որակի ինժեներական լաբորատորիան',
     path: 'Ինչպես եմ թեստավորում',
-    stages: [
-      ['Բացահայտել ռիսկը', 'Վեբ և բջջային հավելվածների ձեռքով թեստավորումն ինձ սովորեցրեց նախ հասկանալ, թե ինչ կարող է սխալ լինել, հետո որոշել՝ ինչ ավտոմատացնել։'],
-      ['Ստուգել իրական արդյունքը', 'Պատվերի սիմուլյացիայում կրկնափորձերը վերադարձնում էին պատվերի նույն ID-ն։ Տվյալների բազայի անկախ ստուգումը ցույց տվեց, որ երկու պատվեր էր գրանցվել։'],
-      ['Ստուգել հենց թեստը', 'Իմ գրած և AI-ի օգնությամբ կազմված թեստերի համար ստուգում եմ, որ դրանք անցնեն առողջ տարբերակում ու ձախողվեն սպասված պատճառով, երբ հայտնի սխալ ենք ներմուծում։'],
-    ],
     contributions: [
       ['Վեբ ավտոմատացում', 'Կառուցում և սպասարկում եմ Playwright թեստեր՝ վերօգտագործվող ֆիքսչերներով ու սցենարներով։'],
       ['API և ինտեգրացիաներ', 'Ստուգում եմ REST API-ի պայմանագրերը և հետևում Kafka-ի ասինխրոն իրադարձություններին։'],
@@ -77,11 +67,6 @@ const copy = {
     tryReplay: 'Запустить симуляцию заказа в Lab',
     labEvidence: 'Открыть лабораторию Quality Engineering',
     path: 'Как я тестирую',
-    stages: [
-      ['Найти риск', 'Ручное тестирование веб- и мобильных приложений научило меня сначала понимать, где функция может дать сбой, а потом решать, что автоматизировать.'],
-      ['Проверить реальный результат', 'В симуляции оформления заказа повторные запросы возвращали один и тот же ID. Независимая проверка БД показала, что сохранилось два заказа.'],
-      ['Проверить сам тест', 'Для тестов, которые я пишу сам или с помощью ИИ, проверяю, что они проходят на исправной версии и падают по ожидаемой причине на версии с известным дефектом.'],
-    ],
     contributions: [
       ['Веб-автоматизация', 'Создаю и поддерживаю тесты Playwright с переиспользуемыми фикстурами и сценариями.'],
       ['API и интеграции', 'Проверяю контракты REST API и отслеживаю асинхронные события в Kafka.'],
@@ -106,7 +91,6 @@ const copy = {
 } satisfies Record<Language, {
   location: string; approach: string; home: string; path: string;
   checkout: string; tryReplay: string; labEvidence: string;
-  stages: [[string, string], [string, string], [string, string]];
   ownership: string; commercial: string; commercialLabel: string;
   contributions: [string, string][];
   languages: { name: string; level: string }[];

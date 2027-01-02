@@ -50,7 +50,7 @@ test('About story, path, toolbox and contact link stay usable on a narrow locali
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Ինչպես եմ թեստավորում' })).toBeVisible();
-  await expect(page.locator('.about-path > li')).toHaveCount(3);
+  await expect(page.locator('.about-path > li')).toHaveCount(4);
   await expect(page.locator('.about-toolbox > li')).toHaveCount(4);
   const contact = page.getByRole('link', { name: 'Կապ հաստատել QA դերի համար', exact: true });
   await expect(contact).toHaveAttribute('href', /\/contact\/?$/);
@@ -100,7 +100,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await aboutFixtures(page);
     await page.goto('/my-portfolio/about/');
     const path = page.locator('.about-path');
-    await expect(path.getByRole('heading')).toHaveCount(3);
+    await expect(path.getByRole('heading')).toHaveCount(4);
     await expect(path.getByRole('heading').first()).toBeVisible();
     await expect(path).not.toHaveAttribute('data-drawn', 'true');
     await page.evaluate(() => document.querySelector('.about-path h3')?.scrollIntoView({ block: 'center' }));
@@ -130,7 +130,7 @@ test('career proof is available when scroll observation is unsupported', async (
   await page.goto('/my-portfolio/about/');
   const path = page.locator('.about-path');
   await path.evaluate(el => el.scrollIntoView({ block: 'center' }));
-  await expect(path.getByRole('heading')).toHaveCount(3);
+  await expect(path.getByRole('heading')).toHaveCount(4);
   await expect(path).not.toHaveAttribute('data-drawn', 'true');
   await path.getByRole('link', { name: 'Try the checkout replay in the Lab' }).press('Enter');
   await expect(page).toHaveURL(/\/lab\/?$/);
@@ -179,12 +179,12 @@ for (const width of [320, 375, 768, 1024, 1440]) {
       };
     }, width)).toEqual({ fits: true, targets: true, sameRow: true });
     await expect(main.getByRole('heading', { level: 2 })).toHaveText([
-      'Experience', 'How I test', 'What I work with', 'Education', 'Languages', 'Let’s talk quality engineering',
+      'Experience', 'What I work with', 'How I test', 'Education', 'Languages', 'Let’s talk quality engineering',
     ]);
   });
 }
 
-test('glass controls retain keyboard focus as public data loads, including in forced colors', async ({ page }) => {
+test('glass controls retain keyboard focus as public data loads, including in forced colors', async ({ page, browserName }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await aboutFixtures(page);
   let releaseFlags!: () => void;
@@ -208,7 +208,7 @@ test('glass controls retain keyboard focus as public data loads, including in fo
   }
   await expect(page.getByRole('heading', { name: 'QA Engineer · Example Studio' })).toBeVisible();
   await expect(proof).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
   await expect(glass.getByRole('button', { name: 'Download CV' })).toBeFocused();
   await proof.press('Enter');
   await expect(page).toHaveURL(/\/work\/checkout\/?$/);

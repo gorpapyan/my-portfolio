@@ -1,21 +1,39 @@
 import { z } from "zod";
 
-const MetricsSchema = z.record(z.string(), z.union([z.number(), z.string()]));
+// Keep free-form keys exactly as read, including labels that match Object.prototype.
+function labeledValues<T>(valueSchema: z.ZodType<T>) {
+  return z.unknown().transform((value, context): Record<string, T> => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      context.addIssue({ code: 'custom', message: 'Expected an object' });
+      return z.NEVER;
+    }
+    const entries: [string, T][] = [];
+    for (const [label, entry] of Object.entries(value)) {
+      const parsed = valueSchema.safeParse(entry);
+      if (parsed.success) entries.push([label, parsed.data]);
+      else context.addIssue({ code: 'custom', path: [label], message: 'Invalid value' });
+    }
+    return Object.fromEntries(entries);
+  });
+}
 
-const KeyResultSchema = z.object({
+const LinksSchema = labeledValues(z.string());
+const MetricsSchema = labeledValues(z.union([z.number(), z.string()]));
+
+const KeyResultSchema = z.strictObject({
   summary: z.string().min(1),
   metrics: MetricsSchema.optional(),
   year: z.union([z.number(), z.string()]).optional()
 });
 
-export const AboutDataSchema = z.object({
+export const AboutDataSchema = z.strictObject({
   header: z
-    .object({
+    .strictObject({
       titleKey: z.string().optional(),
       subtitleKey: z.string().optional()
     })
     .optional(),
-  aboutMe: z.object({
+  aboutMe: z.strictObject({
     professionalJourney: z.array(z.string()).default([]),
     philosophy: z.array(z.string()).default([]),
     toolbox: z.array(z.string()).default([])
@@ -23,7 +41,7 @@ export const AboutDataSchema = z.object({
   keyResults: z.array(KeyResultSchema).default([]),
   languages: z
     .array(
-      z.object({
+      z.strictObject({
         name: z.string().min(1),
         level: z.string().optional()
       })
@@ -31,7 +49,7 @@ export const AboutDataSchema = z.object({
     .default([]),
   experience: z
     .array(
-      z.object({
+      z.strictObject({
         company: z.string().min(1),
         role: z.string().min(1),
         start: z.string().min(1),
@@ -45,7 +63,7 @@ export const AboutDataSchema = z.object({
     .default([]),
   education: z
     .array(
-      z.object({
+      z.strictObject({
         school: z.string().min(1),
         degree: z.string().min(1),
         start: z.string().optional(),
@@ -55,14 +73,14 @@ export const AboutDataSchema = z.object({
     )
     .default([]),
   skills: z
-    .object({
+    .strictObject({
       core: z.array(z.string()).default([]),
       platforms: z.array(z.string()).default([]),
       tooling: z.array(z.string()).default([]),
       soft: z.array(z.string()).default([])
     })
     .default({ core: [], platforms: [], tooling: [], soft: [] }),
-  links: z.record(z.string(), z.string()).default({})
+  links: LinksSchema.default({})
 });
 
 export type AboutData = z.infer<typeof AboutDataSchema>;
@@ -73,7 +91,7 @@ export const CvSchema = z.object({
   contact: z.object({
     email: z.string().min(1),
     location: z.string().min(1),
-    links: z.record(z.string(), z.string()).default({})
+    links: LinksSchema.default({})
   }),
   summary: z.array(z.string()).default([]),
   keyResults: z.array(KeyResultSchema).default([]),

@@ -1,154 +1,174 @@
-.portfolio {
-  --mast-gap: var(--space-12);
-  --mast-pill-radius: 999px;
-  --mast-row-height: 5.25rem;
-  --mast-height: calc(var(--mast-row-height) + 2 * var(--mast-gap));
-}
-
+/* The sticky bar and anchor offsets use the same responsive height. */
+.portfolio { --mast-height: var(--header-height); }
 .portfolio .mast {
   position: sticky;
   top: 0;
   z-index: 50;
-  padding-block: var(--mast-gap);
-  pointer-events: none;
-}
-
-.mast .mast-inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-  width: min(1184px, 100% - 2 * var(--mast-gap));
-  min-height: var(--mast-row-height);
-  margin-inline: auto;
-  padding: var(--space-8) var(--space-12);
-  border: var(--border-1) solid var(--border);
-  border-radius: var(--mast-pill-radius);
   background: var(--bg);
-  box-shadow: var(--shadow-md);
-  pointer-events: auto;
+  box-shadow: inset 0 -1px var(--border);
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  .mast .mast-inner {
-    background: color-mix(in srgb, var(--bg) 89%, transparent);
-    backdrop-filter: blur(16px);
-  }
-}
-
-.mast .brand, .mast-tools, .mast-utilities, .mast .locale {
+.mast-inner, .mast-inner > nav, .mast-tools, .editor-links, .drawer-heading,
+.drawer-actions, .foot-row, .foot nav, .site-social {
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  gap: var(--space-8);
 }
-
-.mast .brand {
-  min-width: 0;
-  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
-  font-size: clamp(1rem, 3.5vw, 1.38rem);
-  font-weight: 700;
-  letter-spacing: -.04em;
-  line-height: 1.12;
-  border-radius: var(--mast-pill-radius);
-}
-
-.mast-mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--size-tap);
-  height: var(--size-tap);
-  border: var(--border-1) solid var(--border);
-  border-radius: var(--mast-pill-radius);
-  background: var(--surface-strong);
-  color: rgb(var(--accent));
-}
-
-.mast-tools { flex: none; }
-.mast .mast-cta, .mast .menu-toggle {
+.mast-inner, .drawer-heading, .foot-row { justify-content: space-between; }
+.mast-inner { min-height: var(--header-height); }
+.site-brand, .site-link, .site-social a, .mast-cta, .site-language {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: var(--size-tap);
-  min-height: var(--size-tap);
-  border-radius: var(--mast-pill-radius);
-}
-
-.mast .mast-cta {
-  min-height: 3.25rem;
-  padding-inline: clamp(var(--space-12), 2vw, var(--space-24));
-  background: rgb(var(--accent));
-  color: var(--ink);
-  font-size: var(--font-200);
-  font-weight: 700;
-  text-align: center;
-}
-
-.mast .mast-cta:hover { background: rgb(var(--accent-strong)); }
-.mast .menu-toggle:hover, .mast .menu-toggle[aria-expanded='true'] { background: var(--surface-strong); }
-.mast .menu-toggle svg { width: 1.5rem; height: 1.5rem; }
-
-.mast-nav:not([hidden]) {
-  position: absolute;
-  inset: calc(100% + var(--space-8)) 0 auto auto;
-  display: grid;
-  width: min(100%, 23rem);
-  max-height: calc(100dvh - var(--mast-height) - var(--space-8));
-  padding: var(--space-12);
-  overflow-y: auto;
-  border: var(--border-1) solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow-md);
-}
-
-.mast-nav > a {
-  display: flex;
-  align-items: center;
-  min-height: var(--size-tap);
-  padding: var(--space-8) var(--space-12);
+  min-height: var(--nav-item-min);
+  gap: var(--space-8);
+  font: var(--type-control-weight) var(--type-control-size)/var(--type-control-leading) var(--type-control-family);
   border-radius: var(--radius-sm);
+  text-decoration: none;
   color: var(--text);
-  font-weight: 600;
 }
-
-.mast-nav > a:hover, .mast-nav > a[aria-current='page'] {
-  background: var(--surface-strong);
-  color: rgb(var(--accent));
+.site-brand {
+  font-family: var(--font-display);
+  font-size: var(--type-subhead-size);
+  letter-spacing: var(--type-subhead-tracking);
+  line-height: var(--type-subhead-leading);
 }
+.site-brand svg { flex: none; color: var(--color-accent); }
+.site-link { position: relative; padding-inline: var(--space-8); }
+.site-link[aria-current], .site-link:hover, .site-social a:hover, .site-language:hover,
+.mast .btn-icon[aria-pressed=true] { color: var(--color-accent); }
+.site-link[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--space-8) 0;
+  border-bottom: var(--focus-width) solid currentColor;
+}
+.site-link:active, .site-social a:active { color: var(--button-down); }
+.mast-cta {
+  min-height: var(--button-height);
+  padding: var(--space-8) var(--button-pad);
+  color: var(--button-label);
+  background: var(--button-fill);
+  border-radius: var(--button-radius);
+}
+.mast-cta:hover { background: var(--button-hover); }
+.mast-cta:active { background: var(--button-down); }
+.mast-cta[aria-current] { text-decoration: underline; text-underline-offset: var(--space-4); }
+.mast-tools > .resume span { display: none; }
+.mast-tools > .resume b { display: inline; font-weight: inherit; }
+.mast-tools > .resume .action { padding-inline: var(--compact-pad); }
+.portfolio .mast .btn-icon { color: var(--text); }
 
-.mast-utilities {
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-top: var(--space-8);
-  padding-top: var(--space-12);
+/* Let the native select own focus, keyboard search, and the platform option list. */
+.site-language { position: relative; padding: 0 var(--space-8); }
+.site-language select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font-size: var(--type-control-size);
+}
+.site-language:has(select:focus-visible) { outline: var(--ring); outline-offset: var(--focus-offset); }
+.site-language option { background: var(--surface); color: var(--text); }
+
+html:has(.site-drawer[open]) { overflow: hidden; overflow-anchor: none; }
+.site-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 28.75rem);
+  max-width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: var(--border-1) solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  scroll-padding-block: var(--header-height) var(--space-16);
+}
+.site-drawer::backdrop { background: rgb(0 0 0 / 68%); }
+.drawer-inner {
+  min-height: 100%;
+  padding: env(safe-area-inset-top) var(--panel-pad) calc(var(--panel-pad) + env(safe-area-inset-bottom));
+}
+.drawer-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  min-height: var(--header-height);
+}
+.site-drawer .drawer-heading h2 {
+  font-size: var(--type-subhead-size);
+  font-weight: var(--type-subhead-weight);
+}
+.site-drawer nav { display: grid; gap: var(--space-8); grid-template-columns: minmax(0, 1fr); }
+.site-drawer nav .site-link {
+  justify-content: flex-start;
+  padding: var(--space-8) var(--space-12);
+  min-height: var(--button-height);
+  font-size: var(--type-body-size);
+}
+.site-drawer .site-link[aria-current] {
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--surface));
+  box-shadow: inset var(--focus-width) 0 currentColor;
+}
+.site-drawer .site-link[aria-current]::after { display: none; }
+.drawer-actions, .site-social, .foot nav, .foot-row { flex-wrap: wrap; }
+.drawer-actions { margin-block: var(--space-12); }
+.site-social { gap: var(--space-24); }
+.site-social a { font-size: var(--type-meta-size); }
+
+.foot {
+  background: var(--surface);
   border-top: var(--border-1) solid var(--border);
 }
-.mast-nav .resume [role='alert'] {
-  position: static;
-  width: auto;
-  padding-inline: 0;
-  background: transparent;
+.foot .wrap { padding-block: var(--space-32); }
+.foot nav {
+  margin-block: var(--space-16);
+  padding-bottom: var(--space-16);
+  border-bottom: var(--border-1) solid var(--border);
+  gap: var(--space-16);
 }
-.mast .locale { position: relative; gap: 0; }
-.mast .locale svg { position: absolute; pointer-events: none; inset-inline-start: var(--space-8); }
-.mast .locale svg:last-child { inset-inline: auto var(--space-8); }
-.mast .locale select {
-  appearance: none;
-  min-height: var(--size-tap);
-  padding-inline: var(--space-32) var(--space-24);
-  border: var(--border-1) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-weight: 600;
-  cursor: pointer;
-}
-.mast .locale option { background: var(--surface); color: var(--text); }
+.foot .site-link { padding-inline: 0; }
+.foot .site-link[aria-current]::after { inset-inline: 0; }
+.foot .resume .action { min-height: var(--compact-height); }
+.foot-row small { font-size: var(--type-meta-size); color: var(--text-muted); }
+.foot :focus-visible { scroll-margin-top: var(--header-height); }
 
-@media (max-width: 540px) {
-  .portfolio { --mast-gap: var(--space-8); --mast-row-height: 4rem; }
-  .mast .mast-inner { gap: var(--space-8); padding-inline: var(--space-8); }
-  .mast .brand, .mast-tools { gap: var(--space-8); }
-  .mast .mast-cta { min-height: var(--size-tap); }
+@media (max-width: 1100px) {
+  /* Collapse immediately on resize, before the matchMedia event updates React. */
+  .mast-inner > nav, .mast-tools > .resume, .mast-tools > .editor-links, .mast-cta svg { display: none; }
+}
+@media (max-width: 620px) {
+  .mast-tools > .site-language { display: none; }
+  .mast-inner, .mast-tools { gap: var(--space-4); }
+  .site-brand { font-size: var(--type-control-size); gap: var(--space-4); }
+  .site-brand svg { width: var(--space-24); }
+  .mast-cta {
+    font-size: var(--type-meta-size);
+    min-height: var(--compact-height);
+    padding-inline: var(--compact-pad);
+  }
+  .foot nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+  .foot nav > * { justify-self: start; }
+  .foot .resume { grid-column: 1 / -1; }
+  .foot .wrap { padding-block: var(--space-24); }
+  .site-drawer { width: 94%; }
+  .drawer-actions, .site-social { column-gap: var(--space-12); }
+}
+@media (max-height: 440px) {
+  .drawer-heading { position: static; }
+  .site-drawer { scroll-padding-top: var(--space-8); }
+}
+@media (forced-colors: active) {
+  .site-drawer .site-link[aria-current] { border-inline-start: var(--focus-width) solid Highlight; }
+  .mast-cta { border: var(--border-1) solid ButtonText; }
 }

@@ -1,79 +1,130 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Equal, X, ChevronDown, Languages, Pencil } from 'lucide-react';
-import { useLanguage, type Language } from '../../context/LanguageContext';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Menu, Pencil, X } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import type { PublicFeatureFlags } from '../../lib/services/usePublicFeatureFlags';
+import { Brand, PublicLinks, SiteLink, SocialLinks } from '../PublicNavigation';
 import { ResumeButton } from '../ResumeButton';
-import { preloadPublicRoute } from '../../routes/publicPreloads';
+import { IconButton } from '../shared/Button';
+import { LanguagePicker } from './LanguagePicker';
 import './masthead.css';
 
-export function Header({ flags }: { flags: PublicFeatureFlags }) {
-  const { language, setLanguage, t } = useLanguage();
+function EditorLinks() {
   const { isAdmin, isTranslationEditMode, setIsTranslationEditMode } = useAuth();
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const { t } = useLanguage();
+  if (!isAdmin) return null;
+  return (
+    <div className="editor-links">
+      <SiteLink to="/admin/dashboard" label="nav.admin" />
+      <IconButton aria-pressed={isTranslationEditMode} aria-label={t('portfolio.edit')}
+        onClick={() => setIsTranslationEditMode(!isTranslationEditMode)}>
+        <Pencil aria-hidden />
+      </IconButton>
+    </div>
+  );
+}
+
+function CompactMenu({ flags }: { flags: PublicFeatureFlags }) {
+  const { t } = useLanguage();
   const location = useLocation();
-  useEffect(() => setOpen(false), [location]);
-  const links = [
-    ['/work', 'portfolio.work', flags.isFeatureEnabled('work_section')],
-    ['/lab', 'portfolio.lab', true],
-    ['/blog', 'portfolio.notesNav', flags.isFeatureEnabled('blog_section')],
-    ['/about', 'nav.about', true],
-    ['/contact', 'nav.contact', true],
-    ['/admin/dashboard', 'nav.admin', isAdmin],
-  ] as const;
+  const toggle = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+
+  function dismiss() {
+    dialog.current?.close();
+    setOpen(false);
+    toggle.current?.focus({ preventScroll: true });
+  }
+
+  // Close before Layout transfers focus to the new main content, including on history navigation.
+  useLayoutEffect(() => {
+    if (dialog.current?.open) dismiss();
+  }, [location]);
 
   return (
-    <header className="mast" onKeyDown={event => {
-      if (open && event.key === 'Escape') {
-        setOpen(false);
-        toggle.current?.focus({ preventScroll: true });
-      }
-    }} onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-    }}>
-      <div className="mast-inner">
-        <Link to="/" className="brand" aria-label={t('portfolio.name')}>
-          <span className="mast-mark">
-            <svg viewBox="0 0 44 32" width="30" height="22" fill="none" aria-hidden="true">
-              <path d="M2 27 16 6l6 9 6-9 14 21H30l-8-12-8 12Z" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span>{t('portfolio.name')}</span>
-        </Link>
-        <div className="mast-tools">
-          <Link to="/contact" className="mast-cta" onClick={() => setOpen(false)}
-            onPointerEnter={() => preloadPublicRoute('/contact')} onFocus={() => preloadPublicRoute('/contact')}>
-            {t('nav.contact')}
-          </Link>
-          <button className="menu-toggle" type="button" ref={toggle} onClick={() => setOpen(!open)}
-            aria-controls="site-nav" aria-expanded={open} aria-label={t('portfolio.menu')}>
-            {open ? <X aria-hidden /> : <Equal aria-hidden />}
-          </button>
-        </div>
-        <nav id="site-nav" className="mast-nav" hidden={!open} aria-label={t('portfolio.menu')}>
-          {links.map(([to, key, enabled]) => enabled && (
-            <NavLink key={to} to={to} onClick={() => setOpen(false)}
-              onPointerEnter={() => preloadPublicRoute(to)} onFocus={() => preloadPublicRoute(to)}>{t(key)}</NavLink>
-          ))}
-          <div className="mast-utilities">
-            <ResumeButton />
-            {flags.isFeatureEnabled('language_selector') && (
-              <label className="locale">
-                <Languages aria-hidden size={17} />
-                <select value={language} aria-label={t('language')} onChange={e => setLanguage(e.target.value as Language)}>
-                  <option value="en">EN</option>
-                  <option value="am">ՀՅ</option>
-                  <option value="ru">RU</option>
-                </select>
-                <ChevronDown aria-hidden size={14} />
-              </label>
-            )}
-            {isAdmin && <button type="button" className="menu-toggle" aria-pressed={isTranslationEditMode} aria-label={t('portfolio.edit')}
-              onClick={() => setIsTranslationEditMode(!isTranslationEditMode)}><Pencil aria-hidden size={18} /></button>}
+    <>
+      <IconButton ref={toggle} aria-controls="site-nav" aria-expanded={open} aria-haspopup="dialog"
+        aria-label={t('portfolio.menu')} onClick={() => {
+          dialog.current?.showModal();
+          setOpen(true);
+        }}>
+        <Menu aria-hidden />
+      </IconButton>
+      <dialog id="site-nav" className="site-drawer" ref={dialog} aria-labelledby="drawer-title"
+        onCancel={event => { event.preventDefault(); dismiss(); }}
+        onClick={event => {
+          if (event.target === event.currentTarget) dismiss();
+        }}>
+        <div className="drawer-inner">
+          <div className="drawer-heading">
+            <h2 id="drawer-title">{t('nav.primary')}</h2>
+            <IconButton aria-label={t('nav.close')} onClick={dismiss}><X aria-hidden /></IconButton>
           </div>
-        </nav>
+          <nav aria-label={t('portfolio.menu')}>
+            <PublicLinks flags={flags} placement="drawer" />
+            <div className="drawer-actions">
+              <ResumeButton />
+              {flags.isFeatureEnabled('language_selector') && <LanguagePicker />}
+            </div>
+          </nav>
+          <SocialLinks />
+          <EditorLinks />
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+// Subscribe to the same two boundaries as the Fresh Lime token tiers.
+// React rechecks the snapshot during subscription, including first-paint resizes.
+const narrow = window.matchMedia('(max-width: 620px)');
+const compact = window.matchMedia('(max-width: 1100px)');
+
+function getTier() {
+  return narrow.matches ? 'mobile' : compact.matches ? 'tablet' : 'desktop';
+}
+
+function subscribe(onChange: () => void) {
+  function resize() {
+    const active = document.activeElement;
+    if (active?.closest('.mast')) {
+      const drawer = active.closest('dialog');
+      if (drawer && !compact.matches) drawer.close();
+      if (!drawer || !compact.matches) document.getElementById('site-home')?.focus({ preventScroll: true });
+    }
+    onChange();
+  }
+  narrow.addEventListener('change', resize);
+  compact.addEventListener('change', resize);
+  return () => {
+    narrow.removeEventListener('change', resize);
+    compact.removeEventListener('change', resize);
+  };
+}
+
+export function Header({ flags }: { flags: PublicFeatureFlags }) {
+  const { t } = useLanguage();
+  const tier = useSyncExternalStore(subscribe, getTier);
+  const desktop = tier === 'desktop';
+
+  return (
+    <header className="mast">
+      <div className="wrap mast-inner">
+        <Brand id="site-home" />
+        {desktop && (
+          <nav aria-label={t('nav.primary')}>
+            <PublicLinks flags={flags} placement="desktop" />
+          </nav>
+        )}
+        <div className="mast-tools">
+          {desktop && <EditorLinks />}
+          {tier !== 'mobile' && flags.isFeatureEnabled('language_selector') && <LanguagePicker />}
+          {desktop && <ResumeButton />}
+          <SiteLink to="/contact" contact label="nav.contact" />
+          {!desktop && <CompactMenu flags={flags} />}
+        </div>
       </div>
     </header>
   );

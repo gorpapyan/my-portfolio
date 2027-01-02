@@ -1,71 +1,52 @@
-import { Mail, Phone, MapPin, Linkedin } from 'lucide-react';
-import { Card } from '../../components/shared/Card';
+import { ArrowUpRight, Check, Copy, Linkedin, Mail, MapPin, Phone } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { TranslationText } from '../../components/shared/TranslationText';
-
-interface ContactDetail {
-  icon: typeof Mail;
-  label: string;
-  value: string;
-  href?: string;
-}
+import { ResumeButton } from '../../components/ResumeButton';
+import { Button } from '../../components/shared/Button';
+import { emailAddress, recruiterIntro } from './contactCopy';
 
 export function ContactInfo() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const emailText = useRef<HTMLSpanElement>(null);
+  const [copyState, setCopyState] = useState<'copied' | 'manual'>();
 
-  const contactDetails: ContactDetail[] = [
-    {
-      icon: Mail,
-      label: t('contact.email'),
-      value: 'gorpapyan2@gmail.com',
-      href: 'mailto:gorpapyan2@gmail.com'
-    },
-    {
-      icon: Linkedin,
-      label: 'LinkedIn',
-      value: 'linkedin.com/in/gorpapyan',
-      href: 'https://www.linkedin.com/in/gorpapyan/'
-    },
-    {
-      icon: Phone,
-      label: t('contact.phone'),
-      value: t('contact.phoneValue'),
-      href: 'tel:+37498500501'
-    },
-    {
-      icon: MapPin,
-      label: t('contact.location'),
-      value: t('portfolio.place')
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(emailAddress);
+      setCopyState('copied');
+    } catch {
+      if (emailText.current) window.getSelection()?.selectAllChildren(emailText.current);
+      setCopyState('manual');
     }
-  ];
+  }
 
-  return (
-    <Card className="stack [--stack-space:var(--space-24)]">
-      <h2 className="text-[length:var(--font-500)] font-semibold text-[var(--text)]">
-        <TranslationText translationKey="portfolio.details" as="span" shimmerWidth="150px" />
-      </h2>
-      <div className="stack [--stack-space:var(--space-24)]">
-        {contactDetails.map(({ icon: Icon, label, value, href }) => (
-          <div key={label} className="flex items-start gap-[var(--space-16)]">
-            <div className="icon-circle">
-              <Icon aria-hidden="true" className="h-[var(--space-16)] w-[var(--space-16)] text-accent" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[length:var(--font-100)] text-[var(--text-muted)]">{label}</div>
-              {href ? (
-                <a
-                  href={href}
-                  className="inline-flex min-h-[var(--size-tap)] items-center text-[var(--text)] underline underline-offset-4 hover:text-accent transition-colors"
-                >
-                  {value}
-                </a>
-              ) : (
-                <div className="text-[var(--text)]">{value}</div>
-              )}
-            </div>
-          </div>
-        ))}
+  return <section className="contact-intro" aria-labelledby="contact-title">
+    <h1 id="contact-title">{t('portfolio.getInTouch')}</h1>
+    <p className="lede">{recruiterIntro[language]}</p>
+    <p className="contact-location"><MapPin size={17} aria-hidden />{t('portfolio.place')} <span>· UTC+4</span></p>
+    <a className="text-link contact-jump" href="#compose">{t('portfolio.contactFlow.compose')}</a>
+    <div className="contact-channels">
+      <div className="contact-channel contact-email">
+        <a href={'mailto:' + emailAddress}><Mail size={18} aria-hidden />
+          <span><small>{t('contact.email')}</small><span ref={emailText}>{emailAddress}</span></span>
+        </a>
+        <Button variant="secondary" onClick={() => void copyEmail()} aria-label={t('portfolio.contactFlow.copy')}>
+          {copyState === 'copied' ? <Check aria-hidden /> : <Copy aria-hidden />}
+          {t(copyState === 'copied' ? 'portfolio.copied' : 'portfolio.copy')}
+        </Button>
       </div>
-    </Card>
-  );
+      <div role="status" className={copyState === 'manual' ? 'contact-copy-notice' : 'sr-only'}>
+        {copyState && t(copyState === 'copied' ? 'portfolio.contactFlow.copied' : 'portfolio.contactFlow.manual')}
+      </div>
+      <a className="contact-channel" href="https://www.linkedin.com/in/gorpapyan/">
+        <Linkedin size={18} aria-hidden /><span>{t('portfolio.contactFlow.linkedin')}</span>
+        <ArrowUpRight size={16} aria-hidden />
+      </a>
+      <a className="contact-channel" href="tel:+37498500501">
+        <Phone size={18} aria-hidden /><span>{t('contact.phoneValue')}</span>
+        <ArrowUpRight size={16} aria-hidden />
+      </a>
+    </div>
+    <ResumeButton />
+  </section>;
 }

@@ -26,6 +26,8 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
   const { t } = useLanguage();
   const copyLabel = t('markdown.copyCode');
   const copiedLabel = t('markdown.copied');
+  const preLabel = t('portfolio.reading.code');
+  const tableLabel = t('portfolio.reading.table');
   const { theme } = useTheme();
   const [html, setHtml] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -34,6 +36,7 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
   const copyButtonRootsRef = useRef<Root[]>([]);
 
   useEffect(() => {
+    let current = true;
     const processMarkdown = async () => {
       try {
         setIsLoading(true);
@@ -45,17 +48,22 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
         }
 
         const result = await markdownToHtml(content, theme);
-        setHtml(result);
+        if (current) {
+          setHtml(result);
+          if (!result && content.trim()) setError('Empty render');
+        }
       } catch (err) {
+        if (!current) return;
         console.error('Error rendering markdown:', err);
         setError(err instanceof Error ? err.message : 'Failed to render markdown');
         setHtml('');
       } finally {
-        setIsLoading(false);
+        if (current) setIsLoading(false);
       }
     };
 
-    processMarkdown();
+    void processMarkdown();
+    return () => { current = false; };
   }, [content, theme]);
 
   // Attach copy buttons to code blocks after HTML is rendered
@@ -71,6 +79,12 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
       }
     });
     copyButtonRootsRef.current = [];
+
+    containerRef.current.querySelectorAll<HTMLElement>('pre, table').forEach(element => {
+      element.tabIndex = 0;
+      if (element.tagName === 'PRE') element.setAttribute('role', 'region');
+      element.setAttribute('aria-label', element.tagName === 'PRE' ? preLabel : tableLabel);
+    });
 
     // Find all code block wrappers and add copy buttons
     const codeBlocks = containerRef.current.querySelectorAll('.code-block-wrapper');
@@ -104,7 +118,7 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
       });
       copyButtonRootsRef.current = [];
     };
-  }, [html, copyLabel, copiedLabel]);
+  }, [html, copyLabel, copiedLabel, preLabel, tableLabel]);
 
   if (isLoading) {
     return (
@@ -121,7 +135,8 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
   if (error) {
     return (
       <div className={`text-red-400 text-[length:var(--font-100)] p-[var(--space-16)] bg-red-400/10 rounded-[var(--radius-md)] ${className}`}>
-        Error rendering markdown: {error}
+        <p role="status">{t('portfolio.reading.plain')}</p>
+        <pre className="markdown-source" tabIndex={0}>{content}</pre>
       </div>
     );
   }

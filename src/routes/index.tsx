@@ -8,7 +8,7 @@ import { WorkPage } from '../pages/WorkPage/index';
 import { BlogPage } from '../pages/BlogPage/index';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
-import { LoadingFallback } from '../components/LoadingFallback';
+import { AdminAccessStatus } from '../components/auth/AdminAccessFrame';
 import { loadContactRoute, loadLabRoute } from './publicPreloads';
 
 // Lazy load heavy/infrequent routes to reduce initial bundle size
@@ -69,7 +69,7 @@ export const router = createBrowserRouter([
       {
         path: '/admin/login',
         element: (
-          <Suspense fallback={<LoadingFallback />}>
+          <Suspense fallback={<AdminAccessStatus />}>
             <AdminLoginPage />
           </Suspense>
         ),
@@ -77,21 +77,21 @@ export const router = createBrowserRouter([
       {
         path: '/admin',
         element: (
-          <Suspense fallback={<LoadingFallback />}>
-            <ProtectedRoute>
+          <ProtectedRoute>
+            <Suspense fallback={<AdminAccessStatus />}>
               <AdminPage />
-            </ProtectedRoute>
-          </Suspense>
+            </Suspense>
+          </ProtectedRoute>
         ),
       },
       {
         path: '/admin/dashboard',
         element: (
-          <Suspense fallback={<LoadingFallback />}>
-            <ProtectedRoute>
+          <ProtectedRoute>
+            <Suspense fallback={<AdminAccessStatus />}>
               <AdminDashboard />
-            </ProtectedRoute>
-          </Suspense>
+            </Suspense>
+          </ProtectedRoute>
         ),
       },
       {

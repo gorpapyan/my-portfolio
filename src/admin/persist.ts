@@ -1,66 +1,59 @@
-import type { AboutData } from "../data/cv.schema";
+import { AboutDataSchema, type AboutData } from '../data/cv.schema';
+import { documentText } from './documentModel';
 
-const DEV_ENDPOINT = "http://localhost:5656";
+const DEV_ENDPOINT = 'http://127.0.0.1:5656';
+export const MAX_DOCUMENT_BYTES = 512 * 1024;
+export const localDocumentTools = import.meta.env.DEV;
 
-export async function saveAboutData(data: AboutData) {
-  if (!import.meta.env.DEV) {
-    return { ok: false, message: "Save disabled in production. Export JSON instead." };
+export class DocumentOperationError extends Error {
+  constructor(public readonly status = 0) {
+    super('Document operation failed');
   }
-
-  const response = await fetch(`${DEV_ENDPOINT}/about-data`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data, null, 2)
-  });
-
-  return {
-    ok: response.ok,
-    message: response.ok ? "Saved to src/content/about.data.json" : "Save failed"
-  };
 }
 
-export async function rebuildCv() {
-  if (!import.meta.env.DEV) {
-    return { ok: false, message: "Run `npm run build:cv` in CI or locally." };
-  }
+async function request(path: string, signal: AbortSignal, options?: RequestInit) {
+  if (!localDocumentTools) throw new DocumentOperationError(403);
+  const response = await fetch(DEV_ENDPOINT + path, { ...options, signal,
+    headers: { 'X-Portfolio-Editor': '1', ...(options?.headers ?? {}) } });
+  if (!response.ok) throw new DocumentOperationError(response.status);
+  return response;
+}
 
-  const response = await fetch(`${DEV_ENDPOINT}/rebuild-cv`, { method: "POST" });
-  return {
-    ok: response.ok,
-    message: response.ok ? "CV rebuild started." : "CV rebuild failed."
-  };
+export async function readAboutData(signal: AbortSignal) {
+  const response = await request('/about-data', signal);
+  return AboutDataSchema.parse(await response.json());
+}
+
+export async function saveAboutData(data: AboutData, previous: AboutData) {
+  await request('/about-data', AbortSignal.timeout(8000), {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data, previous }),
+  });
+}
+
+export async function rebuildCv(saved: AboutData) {
+  await request('/rebuild-cv', AbortSignal.timeout(30000), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: documentText(saved),
+  });
 }
 
 export function exportAboutData(data: AboutData) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
-    type: "application/json"
-  });
+  const blob = new Blob([documentText(data) + '\n'], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "about.data.json";
-  link.click();
-  URL.revokeObjectURL(url);
+  try {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'about.data.json';
+    link.click();
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 }
 
-export async function copyAboutData(data: AboutData) {
-  await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+export function copyAboutData(data: AboutData) {
+  return navigator.clipboard.writeText(documentText(data));
 }
 
-export function importAboutData(
-  file: File,
-  onLoad: (data: AboutData) => void,
-  onError: (message: string) => void
-) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(String(reader.result));
-      onLoad(parsed as AboutData);
-    } catch (error) {
-      onError(error instanceof Error ? error.message : "Invalid JSON file.");
-    }
-  };
-  reader.onerror = () => onError("Failed to read file.");
-  reader.readAsText(file);
+export async function readDocumentFile(file: File) {
+  if (file.size > MAX_DOCUMENT_BYTES) throw new DocumentOperationError(413);
+  return file.text();
 }

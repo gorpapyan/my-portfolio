@@ -1,5 +1,5 @@
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowRight, FlaskConical, MapPin } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import type { PublicFeatureFlags } from '../../../lib/services/usePublicFeatureFlags';
 
@@ -16,9 +16,9 @@ export function HeroContent() {
       <p className="lede">{t('portfolio.intro')}</p>
       <div className="actions">
         <Link className="action primary" to={checkout ? '/work/checkout' : work ? '/work' : '/lab'}>
-          {t(checkout ? 'portfolio.checkoutCta' : work ? 'portfolio.seeWork' : 'portfolio.openLab')} <ArrowRight size={18} />
+          {t(checkout ? 'portfolio.checkoutCta' : work ? 'portfolio.seeWork' : 'portfolio.openLab')} <ArrowRight size={18} aria-hidden />
         </Link>
-        <Link className="action" to="/contact">{t('portfolio.getInTouch')} <ArrowUpRight size={18} /></Link>
+        {work && <Link className="action" to="/lab"><FlaskConical size={18} aria-hidden />{t('portfolio.openLab')}</Link>}
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Menu, X, FileDown, Languages } from 'lucide-react';
+import { Menu, X, Languages } from 'lucide-react';
 import { NavLink, useLocation } from "react-router-dom";
 import { useLanguage, Language } from "../../context/LanguageContext";
 import { usePublicFeatureFlags } from "../../lib/services/usePublicFeatureFlags";
+import { ResumeButton } from '../ResumeButton';
 import { TranslationText } from "../shared/TranslationText";
 
 const languages: { code: Language; labelKey: string }[] = [
@@ -62,11 +63,6 @@ export function MobileMenu() {
     };
   }, [isOpen]);
 
-  const handleDownloadCV = async () => {
-    const { downloadCV } = await import("../../lib/utils/downloadCV");
-    await downloadCV();
-    setIsOpen(false);
-  };
 
   return (
     <div className="md:hidden relative">
@@ -161,15 +157,7 @@ export function MobileMenu() {
 
             {/* CV Download Button */}
             <div className="px-[var(--space-16)] py-[var(--space-12)] border-t border-[var(--border)]">
-              <button
-                onClick={handleDownloadCV}
-                className="w-full flex items-center justify-center gap-[var(--space-8)] px-[var(--space-16)] py-[var(--space-8)] rounded-[var(--radius-md)] bg-accent text-accent-ink font-medium hover:bg-accent-strong transition-colors duration-200 group"
-              >
-                <FileDown className="h-[var(--space-16)] w-[var(--space-16)]" />
-                <span>
-                  <TranslationText translationKey="hero.downloadCV" shimmerWidth="100px" />
-                </span>
-              </button>
+              <ResumeButton />
             </div>
           </div>
         </>
