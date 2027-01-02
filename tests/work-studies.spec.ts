@@ -73,7 +73,7 @@ for (const lang of ['en', 'ru', 'am']) {
     await open(page, lang, 390, 844, true);
     for (const [width, height] of [[390, 844], [320, 640], [844, 390]]) {
       await page.setViewportSize({ width, height });
-      await expect(page.locator('.intro .primary')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.intro .primary'), `Primary action at ${width}×${height} in ${lang}`).toBeInViewport({ ratio: 1 });
       if (lang !== 'en' && width <= 390) {
         const box = await page.locator('.intro a[href$="/lab"]').boundingBox();
         expect(box!.width).toBeGreaterThan(width * 0.8);
